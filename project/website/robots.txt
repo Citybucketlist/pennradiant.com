@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /header-options.html
+Disallow: /quote-builder.html
 
 Sitemap: https://www.pennradiant.com/sitemap.xml
