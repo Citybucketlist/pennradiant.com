@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Quote Builder — Penn Radiant</title>
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="../colors_and_type.css">
+<link rel="stylesheet" href="quote.css">
+<link rel="stylesheet" href="quote-builder.css">
+</head>
+<body class="qb">
+
+<header class="qb-top">
+  <div class="qb-brand">
+    <img src="../assets/logos/pennradiant-red.png" alt="PennRadiant.com">
+    <span class="t">Quote Builder</span>
+    <span class="pill">Internal</span>
+  </div>
+  <div class="qb-actions">
+    <button class="qb-btn ghost" data-act="new">New</button>
+    <button class="qb-btn ghost" data-act="demo">Demo</button>
+    <button class="qb-btn ghost" data-act="open">Open</button>
+    <button class="qb-btn ghost" data-act="save">Save</button>
+    <button class="qb-btn ghost" data-act="email">Email to customer</button>
+    <button class="qb-btn primary" data-act="pdf">Download PDF</button>
+  </div>
+</header>
+
+<main class="qb-main">
+  <section class="qb-form" id="qb-form" aria-label="Quote details"></section>
+  <section class="qb-preview" id="qb-preview" aria-label="Quote preview">
+    <div class="pv-bar">
+      <div class="pv-status"><span class="tot" id="pv-total"></span><span class="pages" id="pv-pages"></span></div>
+      <div class="seg">
+        <button data-act="header" data-v="art">Banner art</button>
+        <button data-act="header" data-v="site">New-site header</button>
+      </div>
+    </div>
+    <div class="pv-wrap" id="pv-wrap"><div class="pv-page" id="pv-page"></div></div>
+  </section>
+</main>
+
+<div id="qb-lists" hidden></div>
+<input type="file" id="qb-file" accept=".json,application/json" hidden>
+<div class="toast" id="qb-toast" role="status"></div>
+
+<!-- Catalog data already on the site -->
+<script src="tube-data.js"></script>
+<script src="ceramic-data.js"></script>
+<script src="rfpa-data.js"></script>
+<script src="portable-data.js"></script>
+<script src="fixed-data.js"></script>
+<script src="quartz-data.js"></script>
+<script src="sr-parts-data.js"></script>
+<script src="search-index.js"></script>
+<script src="hw-parts-data.js"></script>
+<!-- Quote builder -->
+<script src="quote-library.js"></script>
+<script src="quote-render.js"></script>
+<script src="quote-builder.js"></script>
+</body>
+</html>
