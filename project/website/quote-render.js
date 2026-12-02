@@ -206,9 +206,12 @@
   }
 
   function partRow(it) {
-    return '<tr class="part">' +
+    const L = window.QUOTE_LIBRARY;
+    const img = it.photo !== false && L && L.partPhoto ? L.partPhoto(it.part_no) : '';
+    const text = ((it.part_no || '').trim() ? '<span class="pn">#' + esc(it.part_no.trim()) + '</span>' : '') + typeset(it.desc);
+    return '<tr class="part' + (img ? ' has-photo' : '') + '">' +
       '<td class="qty">' + esc(it.qty) + '</td>' +
-      '<td>' + ((it.part_no || '').trim() ? '<span class="pn">#' + esc(it.part_no.trim()) + '</span>' : '') + typeset(it.desc) + '</td>' +
+      '<td>' + (img ? '<div class="pz"><div>' + text + '</div><img class="pphoto" src="' + A + img + '" alt=""></div>' : text) + '</td>' +
       '<td class="num">' + (it._priced ? money(it._unit) : '') + '</td>' +
       '<td class="num">' + (it._priced ? money(it._amount) : '<span class="incl">Included</span>') + '</td>' +
       '</tr>';

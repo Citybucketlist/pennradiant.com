@@ -100,6 +100,9 @@
 .q ul.specs li::before{ content:""; position:absolute; left:0.005in; top:0.058in; width:5px; height:5px; background:var(--red); transform:skewX(-14deg); }
 
 .q tr.part td{ font-size:9.4pt; }
+.q tr.part.has-photo td{ padding-top:0.045in; padding-bottom:0.045in; vertical-align:middle; }
+.q .pz{ display:grid; grid-template-columns:1fr 0.9in; column-gap:0.15in; align-items:center; }
+.q .pphoto{ width:0.9in; height:0.52in; object-fit:contain; object-position:center; justify-self:end; display:block; border-radius:3px; }
 .q .pn{ font-weight:700; color:var(--g5); margin-right:0.06in; }
 .q .incl{ font-size:7.2pt; font-weight:700; letter-spacing:.13em; text-transform:uppercase; color:var(--g5); }
 

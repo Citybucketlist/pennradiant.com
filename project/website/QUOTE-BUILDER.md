@@ -29,6 +29,14 @@ in this repository.
 To add a heater model with its specs, or a new install accessory, add it to `MODELS` or
 `ACCESSORIES` in `quote-library.js`.
 
+## Part photos
+188 parts show a photo on their quote line (`../assets/quote/parts/<part #>.jpg`), made from
+the site's Space-Ray and Heat Wagon part galleries — parts-diagram pages and on-site photos
+were left out. Mike can untick "Show photo on quote" on any line. To add one: drop a
+`<part #>.jpg` in `assets/quote/parts/` and add the part # to `PART_PHOTOS` in
+`quote-library.js`. The install accessories (chain kits, gas connectors, valves, vent caps,
+thermostats) have no photos on the site yet.
+
 ## Sales tax
 Penn Radiant collects Pennsylvania sales tax. Since Oct 1, 2026 (Act 21 of 2026) the local
 part follows where the customer receives the goods:

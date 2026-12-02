@@ -120,7 +120,9 @@
       '<div class="row c-qty">' + field('Qty', base + '.qty', { num: true }) +
         field('Part #', base + '.part_no', { ac: true, ph: 'Type a part # or name' }) +
         field('Unit price', base + '.unit_price', { num: true, ph: 'Included' }) + '</div>' +
-      '<div class="row">' + field('Description', base + '.desc', { ph: 'Fills in from the catalog' }) + '</div></div>';
+      '<div class="row">' + field('Description', base + '.desc', { ph: 'Fills in from the catalog' }) + '</div>' +
+      (L.partPhoto(it.part_no) ? '<label class="chk photo-chk"><img src="' + (window.QUOTE_ASSETS || '../assets/') + L.partPhoto(it.part_no) + '" alt=""><input type="checkbox" data-p="' + base + '.photo"' + (it.photo !== false ? ' checked' : '') + '>Show photo on quote</label>' : '') +
+      '</div>';
   }
 
   const AREA_OPTS = [['auto', 'Pick from the ZIP'], ['alleg', 'Allegheny County, PA — 7%'], ['phila', 'Philadelphia, PA — 8%'], ['pa', 'Other PA county — 6%'], ['out', 'Out of state — not charged'], ['custom', 'Other state — enter rate']];
@@ -398,7 +400,9 @@
     const m = acMatches(input.value);
     acSel = -1;
     if (!m.length || PART_BY_PN.has(input.value.trim())) { list.classList.remove('open'); list.innerHTML = ''; return; }
-    list.innerHTML = m.map(p => '<div class="ac-item" data-pn="' + esc(p.pn) + '"><b>' + esc(p.pn) + '</b>' + esc(p.nm) + '<small>' + esc(p.src) + '</small></div>').join('');
+    const A = window.QUOTE_ASSETS || '../assets/';
+    list.innerHTML = m.map(p => '<div class="ac-item' + (p.img ? ' with-img' : '') + '" data-pn="' + esc(p.pn) + '">' + (p.img ? '<img src="' + A + p.img + '" alt="">' : '') +
+      '<b>' + esc(p.pn) + '</b>' + esc(p.nm) + '<small>' + esc(p.src) + (p.img ? ' · photo' : '') + '</small></div>').join('');
     list.classList.add('open');
   }
   function acPick(input, pn) {
@@ -445,6 +449,7 @@
       const hit = PART_BY_PN.get(String(v).trim());
       if (hit && (!String(it.desc).trim() || it._autoDesc)) { it.desc = hit.nm; it._autoDesc = true; const d = el.closest('.it').querySelector('[data-p$=".desc"]'); if (d) d.value = it.desc; }
       acShow(el);
+      if (!!L.partPhoto(v) !== !!el.closest('.it').querySelector('.photo-chk')) refresh = true;
     }
     if (/\.desc$/.test(p)) getPath(Q, p.replace(/\.desc$/, ''))._autoDesc = false;
 
