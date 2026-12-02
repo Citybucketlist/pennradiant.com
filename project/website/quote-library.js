@@ -150,13 +150,13 @@ window.QUOTE_LIBRARY = (function () {
   // Every part number the builder can look up: accessories + Space-Ray + Heat Wagon / Sure Flame
   function parts() {
     const W = window, seen = new Set(), out = [];
-    const add = (pn, nm, src) => {
+    const add = (pn, nm, src, alt) => {
       pn = String(pn || '').trim(); nm = String(nm || '').trim();
       if (!pn || pn === '***' || !nm || seen.has(pn)) return;
-      seen.add(pn); out.push({ pn, nm, src, img: partPhoto(pn) });
+      seen.add(pn); out.push({ pn, nm, src, img: partPhoto(pn), alt: alt || [] });
     };
     ACCESSORIES.forEach(([pn, nm]) => add(pn, nm, 'Install accessory'));
-    (W.SR_PARTS || []).forEach(p => add(p.pn, p.nm, 'Space-Ray'));
+    (W.SR_PARTS || []).forEach(p => add(p.pn, p.nm, 'Space-Ray', p.replaces));  // replaces: old P/Ns (e.g. 42928000 kit ← 372-100)
     (W.SEARCH_INDEX || []).forEach(p => add(p.pn, p.nm, (p.cat || '').split(' · ')[0] || 'Parts'));
     (W.HW_PARTS || []).forEach(p => add(p.pn, p.nm, 'Heat Wagon'));
     return out;

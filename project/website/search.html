@@ -58,9 +58,9 @@ const xrefNums = xr => (xr||[]).flatMap(x=>[x.pn, x.old]).filter(Boolean);
 function buildIndex(){
   const out=[];
   (window.SR_PARTS||[]).forEach(p=>out.push({
-    pn:p.pn, nm:p.nm, cat:CATLABEL[p.cat]||"Space Ray Parts",
+    pn:p.pn, nm:p.nm, cat:CATLABEL[p.cat]||"Space Ray Parts", alt:p.replaces||[],
     extra:((p.models||[]).join(" ")+" "+(p.group||"")),
-    src:(p.gallery&&p.gallery[0])?A+"/products/"+p.gallery[0]:null, href:"part-detail.html?pn="+encodeURIComponent(p.id)
+    src:(p.gallery&&p.gallery[0])?A+"/products/"+p.gallery[0]:null, href:p.page||("part-detail.html?pn="+encodeURIComponent(p.id))
   }));
   (window.HW_PARTS||[]).forEach(p=>out.push({
     pn:p.pn, nm:p.nm, cat:(/^SFP$/i.test(p.prefix||"")?"Sure Flame":"Heat Wagon")+" · Replacement Part",

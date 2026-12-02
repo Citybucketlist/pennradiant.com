@@ -388,10 +388,12 @@
     const q = qs.trim().toLowerCase();
     if (q.length < 2) return [];
     const words = q.split(/\s+/);
+    const flat = s => s.toLowerCase().replace(/[^a-z0-9]/g, ''), qf = flat(q);
     const out = [];
     for (const p of PARTS) {
       const pn = p.pn.toLowerCase(), nm = p.nm.toLowerCase();
-      if (pn.startsWith(q) || pn.replace(/\s/g, '').startsWith(q.replace(/\s/g, '')) || words.every(w => nm.includes(w) || pn.includes(w))) out.push(p);
+      if (pn.startsWith(q) || pn.replace(/\s/g, '').startsWith(q.replace(/\s/g, '')) || words.every(w => nm.includes(w) || pn.includes(w)) ||
+          (qf && (p.alt || []).some(a => flat(a).startsWith(qf)))) out.push(p);
       if (out.length >= 12) break;
     }
     return out;
@@ -403,7 +405,7 @@
     if (!m.length || PART_BY_PN.has(input.value.trim())) { list.classList.remove('open'); list.innerHTML = ''; return; }
     const A = window.QUOTE_ASSETS || '../assets/';
     list.innerHTML = m.map(p => '<div class="ac-item' + (p.img ? ' with-img' : '') + '" data-pn="' + esc(p.pn) + '">' + (p.img ? '<img src="' + A + p.img + '" alt="">' : '') +
-      '<b>' + esc(p.pn) + '</b>' + esc(p.nm) + '<small>' + esc(p.src) + (p.img ? ' · photo' : '') + '</small></div>').join('');
+      '<b>' + esc(p.pn) + '</b>' + esc(p.nm) + '<small>' + esc(p.src) + ((p.alt || []).length ? ' · replaces ' + esc(p.alt.join(', ')) : '') + (p.img ? ' · photo' : '') + '</small></div>').join('');
     list.classList.add('open');
   }
   function acPick(input, pn) {
