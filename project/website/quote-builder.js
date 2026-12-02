@@ -120,7 +120,9 @@
       '<div class="row c-qty">' + field('Qty', base + '.qty', { num: true }) +
         field('Part #', base + '.part_no', { ac: true, ph: 'Type a part # or name' }) +
         field('Unit price', base + '.unit_price', { num: true, ph: 'Included' }) + '</div>' +
-      '<div class="row">' + field('Description', base + '.desc', { ph: 'Fills in from the catalog' }) + '</div></div>';
+      '<div class="row">' + field('Description', base + '.desc', { ph: 'Fills in from the catalog' }) + '</div>' +
+      (L.partPhoto(it.part_no) ? '<label class="chk photo-chk"><img src="' + (window.QUOTE_ASSETS || '../assets/') + L.partPhoto(it.part_no) + '" alt=""><input type="checkbox" data-p="' + base + '.photo"' + ((it.photo === true || (it.photo == null && String(it.unit_price == null ? '' : it.unit_price).trim() !== '')) ? ' checked' : '') + '>Show photo on quote</label>' : '') +
+      '</div>';
   }
 
   const AREA_OPTS = [['auto', 'Pick from the ZIP'], ['alleg', 'Allegheny County, PA — 7%'], ['phila', 'Philadelphia, PA — 8%'], ['pa', 'Other PA county — 6%'], ['out', 'Out of state — not charged'], ['custom', 'Other state — enter rate']];
@@ -156,7 +158,7 @@
 
     h += '<div class="fc"><h3>Quote</h3>' +
       '<div class="row c-meta">' + field('Quote no.', 'quote_no') + field('Date', 'date', { type: 'date' }) + field('Valid days', 'valid_days', { num: true }) + '</div>' +
-      '<div class="row c2">' + field('Project', 'project', { ph: 'e.g. Warehouse expansion — Cranberry, PA' }) +
+      '<div class="row c2">' + field('Project', 'project', { ph: 'e.g. Warehouse expansion — Cranberry, PA', hint: 'The big title on the quote. Left blank, the customer’s name is used.' }) +
         '<label class="f"><span>Sales rep</span><select data-p="rep">' + reps + '</select></label></div></div>';
 
     h += '<div class="fc"><h3>Prepared for</h3>' +
@@ -177,6 +179,7 @@
         '<button class="ib" data-act="up-group" data-g="' + gi + '"' + (gi === 0 ? ' disabled' : '') + ' title="Move section up">↑</button>' +
         '<button class="ib" data-act="down-group" data-g="' + gi + '"' + (gi === Q.groups.length - 1 ? ' disabled' : '') + ' title="Move section down">↓</button>' +
         '<button class="ib x" data-act="del-group" data-g="' + gi + '" title="Remove section">✕</button></div>';
+      if (L.KIT.photo && L.isKitSection(g.title)) h += '<label class="chk photo-chk"><img src="' + (window.QUOTE_ASSETS || '../assets/') + L.KIT.photo + '" alt=""><input type="checkbox" data-p="groups.' + gi + '.kit_photo"' + (g.kit_photo !== false ? ' checked' : '') + '>Show kit photo</label>';
       g.items.forEach((it, ii) => { h += itemHtml(gi, ii, it, g.items.length); });
       h += '<div class="add-row"><button class="addb" data-act="add-heater" data-g="' + gi + '">+ Heater</button><button class="addb" data-act="add-part" data-g="' + gi + '">+ Part</button></div></div>';
     });
@@ -398,7 +401,9 @@
     const m = acMatches(input.value);
     acSel = -1;
     if (!m.length || PART_BY_PN.has(input.value.trim())) { list.classList.remove('open'); list.innerHTML = ''; return; }
-    list.innerHTML = m.map(p => '<div class="ac-item" data-pn="' + esc(p.pn) + '"><b>' + esc(p.pn) + '</b>' + esc(p.nm) + '<small>' + esc(p.src) + '</small></div>').join('');
+    const A = window.QUOTE_ASSETS || '../assets/';
+    list.innerHTML = m.map(p => '<div class="ac-item' + (p.img ? ' with-img' : '') + '" data-pn="' + esc(p.pn) + '">' + (p.img ? '<img src="' + A + p.img + '" alt="">' : '') +
+      '<b>' + esc(p.pn) + '</b>' + esc(p.nm) + '<small>' + esc(p.src) + (p.img ? ' · photo' : '') + '</small></div>').join('');
     list.classList.add('open');
   }
   function acPick(input, pn) {
@@ -445,8 +450,15 @@
       const hit = PART_BY_PN.get(String(v).trim());
       if (hit && (!String(it.desc).trim() || it._autoDesc)) { it.desc = hit.nm; it._autoDesc = true; const d = el.closest('.it').querySelector('[data-p$=".desc"]'); if (d) d.value = it.desc; }
       acShow(el);
+      if (!!L.partPhoto(v) !== !!el.closest('.it').querySelector('.photo-chk')) refresh = true;
     }
     if (/\.desc$/.test(p)) getPath(Q, p.replace(/\.desc$/, ''))._autoDesc = false;
+    const mPrice = /^groups\.(\d+)\.items\.(\d+)\.unit_price$/.exec(p);
+    if (mPrice) {
+      const it = itemAt(+mPrice[1], +mPrice[2]);
+      const box = el.closest('.it') && el.closest('.it').querySelector('[data-p$=".photo"]');
+      if (box && it.photo == null) box.checked = String(v).trim() !== '';
+    }
 
     if (refresh) rerenderKeepFocus();
     else if (/^(tax\.|customer\.line|second\.)/.test(p)) refreshTax();

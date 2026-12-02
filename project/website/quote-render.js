@@ -164,11 +164,18 @@
       total: round2(subtotal + taxAmt), opts, grandTotal: opts.length ? opts[0].total : round2(subtotal + taxAmt) };
   }
 
+  // Phone numbers in Penn Radiant style: 4129772408 / (412) 977-2408 → 412.977.2408
+  function phone(p) {
+    const d = String(p || '').replace(/\D/g, '');
+    const t = d.length === 11 && d[0] === '1' ? d.slice(1) : d;
+    return t.length === 10 ? t.slice(0, 3) + '.' + t.slice(3, 6) + '.' + t.slice(6) : String(p || '').trim();
+  }
+
   function card(c) {
     if (!c || !(c.name || '').trim()) return '';
     const lines = [c.line1, c.line2].filter(l => (l || '').trim());
     const reach = [];
-    if ((c.phone || '').trim()) reach.push('<b>P</b>&nbsp; ' + esc(c.phone));
+    if ((c.phone || '').trim()) reach.push('<b>P</b>&nbsp; ' + esc(phone(c.phone)));
     if ((c.email || '').trim()) reach.push(esc(c.email));
     return '<div class="card">' +
       '<div class="label">' + esc(c.label) + '</div>' +
@@ -206,9 +213,14 @@
   }
 
   function partRow(it) {
-    return '<tr class="part">' +
+    const L = window.QUOTE_LIBRARY;
+    // Photos show on priced parts by default; "Included" lines (install kits) only when ticked
+    const show = it.photo === true || (it.photo == null && it._priced);
+    const img = show && L && L.partPhoto ? L.partPhoto(it.part_no) : '';
+    const text = ((it.part_no || '').trim() ? '<span class="pn">#' + esc(it.part_no.trim()) + '</span>' : '') + typeset(it.desc);
+    return '<tr class="part' + (img ? ' has-photo' : '') + '">' +
       '<td class="qty">' + esc(it.qty) + '</td>' +
-      '<td>' + ((it.part_no || '').trim() ? '<span class="pn">#' + esc(it.part_no.trim()) + '</span>' : '') + typeset(it.desc) + '</td>' +
+      '<td>' + (img ? '<div class="pz"><div>' + text + '</div><img class="pphoto" src="' + A + img + '" alt=""></div>' : text) + '</td>' +
       '<td class="num">' + (it._priced ? money(it._unit) : '') + '</td>' +
       '<td class="num">' + (it._priced ? money(it._amount) : '<span class="incl">Included</span>') + '</td>' +
       '</tr>';
@@ -235,6 +247,9 @@
     let rows = '';
     (q.groups || []).forEach(g => {
       if ((g.title || '').trim()) rows += '<tr class="group"><td colspan="4"><div class="g">' + esc(g.title) + '</div></td></tr>';
+      const L = window.QUOTE_LIBRARY;
+      if (L && L.KIT && L.KIT.photo && L.isKitSection(g.title) && g.kit_photo !== false)
+        rows += '<tr class="kitphoto"><td></td><td colspan="3"><img src="' + A + L.KIT.photo + '" alt="Installation kit"></td></tr>';
       (g.items || []).forEach(it => { rows += it.type === 'heater' ? heaterRow(it) : partRow(it); });
     });
 
@@ -275,8 +290,8 @@
     return '<div class="q hdr-' + (q.header === 'site' ? 'site' : 'art') + '"><div class="sheet">' +
       header(q) +
       '<section class="title-row"><div>' +
-        '<div class="eyebrow">' + (q.header === 'site' ? 'Quotation' : 'Project') + '</div>' +
-        '<h1>' + typeset(q.project || 'Project name') + '</h1></div>' +
+        '<div class="eyebrow">' + (q.header === 'site' ? 'Quotation' : ((q.project || '').trim() ? 'Project' : 'Quote for')) + '</div>' +
+        '<h1>' + typeset((q.project || '').trim() || (q.customer && (q.customer.name || '').trim()) || 'Quotation') + '</h1></div>' +
         '<dl class="meta">' +
           '<dt>Quote no.</dt><dd class="qn">' + esc(q.quote_no) + '</dd>' +
           '<dt>Date</dt><dd>' + c.dateFmt + '</dd>' +
@@ -302,5 +317,5 @@
       '</div></div>';
   }
 
-  window.QuoteRender = { renderQuote, compute, taxInfo, areaForZip, TAX_AREAS, money, num, typeset, marks, esc, parseDate, isoDate, fmtDate, heaterInfo };
+  window.QuoteRender = { renderQuote, compute, taxInfo, phone, areaForZip, TAX_AREAS, money, num, typeset, marks, esc, parseDate, isoDate, fmtDate, heaterInfo };
 })();
