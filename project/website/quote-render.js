@@ -164,11 +164,18 @@
       total: round2(subtotal + taxAmt), opts, grandTotal: opts.length ? opts[0].total : round2(subtotal + taxAmt) };
   }
 
+  // Phone numbers in Penn Radiant style: 4129772408 / (412) 977-2408 → 412.977.2408
+  function phone(p) {
+    const d = String(p || '').replace(/\D/g, '');
+    const t = d.length === 11 && d[0] === '1' ? d.slice(1) : d;
+    return t.length === 10 ? t.slice(0, 3) + '.' + t.slice(3, 6) + '.' + t.slice(6) : String(p || '').trim();
+  }
+
   function card(c) {
     if (!c || !(c.name || '').trim()) return '';
     const lines = [c.line1, c.line2].filter(l => (l || '').trim());
     const reach = [];
-    if ((c.phone || '').trim()) reach.push('<b>P</b>&nbsp; ' + esc(c.phone));
+    if ((c.phone || '').trim()) reach.push('<b>P</b>&nbsp; ' + esc(phone(c.phone)));
     if ((c.email || '').trim()) reach.push(esc(c.email));
     return '<div class="card">' +
       '<div class="label">' + esc(c.label) + '</div>' +
@@ -278,8 +285,8 @@
     return '<div class="q hdr-' + (q.header === 'site' ? 'site' : 'art') + '"><div class="sheet">' +
       header(q) +
       '<section class="title-row"><div>' +
-        '<div class="eyebrow">' + (q.header === 'site' ? 'Quotation' : 'Project') + '</div>' +
-        '<h1>' + typeset(q.project || 'Project name') + '</h1></div>' +
+        '<div class="eyebrow">' + (q.header === 'site' ? 'Quotation' : ((q.project || '').trim() ? 'Project' : 'Quote for')) + '</div>' +
+        '<h1>' + typeset((q.project || '').trim() || (q.customer && (q.customer.name || '').trim()) || 'Quotation') + '</h1></div>' +
         '<dl class="meta">' +
           '<dt>Quote no.</dt><dd class="qn">' + esc(q.quote_no) + '</dd>' +
           '<dt>Date</dt><dd>' + c.dateFmt + '</dd>' +
@@ -305,5 +312,5 @@
       '</div></div>';
   }
 
-  window.QuoteRender = { renderQuote, compute, taxInfo, areaForZip, TAX_AREAS, money, num, typeset, marks, esc, parseDate, isoDate, fmtDate, heaterInfo };
+  window.QuoteRender = { renderQuote, compute, taxInfo, phone, areaForZip, TAX_AREAS, money, num, typeset, marks, esc, parseDate, isoDate, fmtDate, heaterInfo };
 })();

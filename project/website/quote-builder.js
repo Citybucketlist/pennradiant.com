@@ -158,7 +158,7 @@
 
     h += '<div class="fc"><h3>Quote</h3>' +
       '<div class="row c-meta">' + field('Quote no.', 'quote_no') + field('Date', 'date', { type: 'date' }) + field('Valid days', 'valid_days', { num: true }) + '</div>' +
-      '<div class="row c2">' + field('Project', 'project', { ph: 'e.g. Warehouse expansion — Cranberry, PA' }) +
+      '<div class="row c2">' + field('Project', 'project', { ph: 'e.g. Warehouse expansion — Cranberry, PA', hint: 'The big title on the quote. Left blank, the customer’s name is used.' }) +
         '<label class="f"><span>Sales rep</span><select data-p="rep">' + reps + '</select></label></div></div>';
 
     h += '<div class="fc"><h3>Prepared for</h3>' +
