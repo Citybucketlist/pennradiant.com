@@ -136,3 +136,13 @@
   display:flex; justify-content:space-between; align-items:center; font-size:9.6pt; }
 .q .cta b{ font-weight:800; }
 .q .cta .ref{ font-size:7.6pt; font-weight:700; letter-spacing:.12em; text-transform:uppercase; white-space:nowrap; }
+
+/* ---------- Tight: added by the builder only when a quote runs just past one page ---------- */
+.q.tight .meta{ margin:0.7em 0; }
+.q.tight .cards{ margin-top:0.07in; }
+.q.tight table.items{ margin-top:0.1in; }
+.q.tight tr.heater td{ padding-top:0.06in; padding-bottom:0.06in; }
+.q.tight tr.part.has-photo td{ padding-top:0.03in; padding-bottom:0.03in; }
+.q.tight .pphoto{ height:0.46in; }
+.q.tight .summary{ margin-top:0.1in; }
+.q.tight .bottom{ padding-top:0.1in; }

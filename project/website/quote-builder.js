@@ -248,12 +248,21 @@
     const s = Math.min(1.1, Math.max(0.4, (pane.clientWidth - 52) / W));
     page.style.transform = 'scale(' + s + ')';
     const sheet = page.querySelector('.sheet');
-    const h = page.offsetHeight;
-    wrap.style.width = (W * s) + 'px';
-    wrap.style.height = (h * s) + 'px';
     const firstPage = 10.55 * 96;   // page 1 holds 10.55in (0.45in bottom margin)
-    const content = sheet ? sheet.offsetHeight : 0;
-    const pages = content > firstPage + 4 ? 1 + Math.ceil((content - firstPage) / (10.1 * 96)) : 1;
+    // A quote that runs just past one page gets slightly tighter spacing (.tight) so it fits.
+    // Type sizes don't change; quotes that already fit, or are far over, are left as they are.
+    const q = page.querySelector('.q');
+    if (q) q.classList.remove('tight');
+    const over = h => h > firstPage - 2;   // strict: even a few px over prints a second page
+    let content = sheet ? sheet.offsetHeight : 0;
+    if (q && over(content) && content <= firstPage + 0.35 * 96) {
+      q.classList.add('tight');
+      content = sheet.offsetHeight;
+      if (over(content)) { q.classList.remove('tight'); content = sheet.offsetHeight; }
+    }
+    wrap.style.width = (W * s) + 'px';
+    wrap.style.height = (page.offsetHeight * s) + 'px';
+    const pages = over(content) ? 1 + Math.max(1, Math.ceil((content - firstPage) / (10.1 * 96))) : 1;
     const el = $('#pv-pages');
     el.textContent = pages === 1 ? '1 page' : pages + ' pages';
     el.classList.toggle('warn', pages > 1);
