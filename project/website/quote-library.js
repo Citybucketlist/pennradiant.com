@@ -92,9 +92,11 @@ window.QUOTE_LIBRARY = (function () {
 
   // Parts with a quote photo in assets/quote/parts/<part #>.jpg (made from the site's part galleries;
   // parts-diagram pages and on-site photos left out). Add a part # here after adding its photo.
+  // 03721000 uses Keith's photo of the new NBK motor (Dec 2026), not the site's old A.O. Smith shots.
   const PART_PHOTOS = new Set([
+    '03721000',
     '03166000', '03176000', '03258330', '03258420', '03259010', '03259xxx', '03282010', '03333220', '03339080', '03378010',
-    '03384020', '03399020', '03401030', '03463000', '03624320', '03721000', '03723000', '03723020', '03765000', '03988100',
+    '03384020', '03399020', '03401030', '03463000', '03624320', '03723000', '03723020', '03765000', '03988100',
     '03988120', '03988150', '04304000', '07022000', '2436', '2438', '2446', '2501', '2524', '30202000',
     '30216060', '30220010', '30220020', '30220030', '30279000', '30279980', '30281000', '30295000', '30295020', '30298010',
     '30310000', '30314070', '30314100', '30314120', '30314180', '30333070', '30333080', '30347000', '30383000', '30462980',
@@ -148,13 +150,13 @@ window.QUOTE_LIBRARY = (function () {
   // Every part number the builder can look up: accessories + Space-Ray + Heat Wagon / Sure Flame
   function parts() {
     const W = window, seen = new Set(), out = [];
-    const add = (pn, nm, src) => {
+    const add = (pn, nm, src, alt) => {
       pn = String(pn || '').trim(); nm = String(nm || '').trim();
       if (!pn || pn === '***' || !nm || seen.has(pn)) return;
-      seen.add(pn); out.push({ pn, nm, src, img: partPhoto(pn) });
+      seen.add(pn); out.push({ pn, nm, src, img: partPhoto(pn), alt: alt || [] });
     };
     ACCESSORIES.forEach(([pn, nm]) => add(pn, nm, 'Install accessory'));
-    (W.SR_PARTS || []).forEach(p => add(p.pn, p.nm, 'Space-Ray'));
+    (W.SR_PARTS || []).forEach(p => add(p.pn, p.nm, 'Space-Ray', p.replaces));  // replaces: old P/Ns (e.g. 42928000 kit ← 372-100)
     (W.SEARCH_INDEX || []).forEach(p => add(p.pn, p.nm, (p.cat || '').split(' · ')[0] || 'Parts'));
     (W.HW_PARTS || []).forEach(p => add(p.pn, p.nm, 'Heat Wagon'));
     return out;

@@ -12,7 +12,7 @@
 <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
   <link rel="shortcut icon" href="favicon.ico">
-<script src="sr-parts-data.js?v=21"></script>
+<script src="sr-parts-data.js?v=22"></script>
 <script src="hw-parts-data.js?v=5"></script>
 <script src="hw-model-xref.js?v=1"></script>
 <script src="aitken-data.js?v=3"></script>
@@ -58,9 +58,9 @@ const xrefNums = xr => (xr||[]).flatMap(x=>[x.pn, x.old]).filter(Boolean);
 function buildIndex(){
   const out=[];
   (window.SR_PARTS||[]).forEach(p=>out.push({
-    pn:p.pn, nm:p.nm, cat:CATLABEL[p.cat]||"Space Ray Parts",
+    pn:p.pn, nm:p.nm, cat:CATLABEL[p.cat]||"Space Ray Parts", alt:p.replaces||[],
     extra:((p.models||[]).join(" ")+" "+(p.group||"")),
-    src:(p.gallery&&p.gallery[0])?A+"/products/"+p.gallery[0]:null, href:"part-detail.html?pn="+encodeURIComponent(p.id)
+    src:(p.gallery&&p.gallery[0])?A+"/products/"+p.gallery[0]:null, href:p.page||("part-detail.html?pn="+encodeURIComponent(p.id))
   }));
   (window.HW_PARTS||[]).forEach(p=>out.push({
     pn:p.pn, nm:p.nm, cat:(/^SFP$/i.test(p.prefix||"")?"Sure Flame":"Heat Wagon")+" · Replacement Part",
