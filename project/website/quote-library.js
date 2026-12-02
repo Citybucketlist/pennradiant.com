@@ -69,6 +69,9 @@ window.QUOTE_LIBRARY = (function () {
      RSTP gets the high-humidity line-voltage stat, everything else the Setback 5000. */
   const KIT = {
     title: 'Installation accessories — included',
+    // One group shot of the whole kit, shown under the kit section title. Drop the photo at
+    // assets/quote/kits/install-kit.jpg and set this to 'quote/kits/install-kit.jpg'.
+    photo: '',
     base: ['41690350', '30302360', '30285000'],
     vent: { rstp: '42411000', other: '30297040' },
     stat: { twoStage: '30644100', rstp: '30525010', other: '43240050' }
@@ -176,5 +179,8 @@ window.QUOTE_LIBRARY = (function () {
     freight: 'Included', lead_time: 'Ships in 10 business days', shipping: 'Freight included', options: []
   };
 
-  return { REPS, MODELS, ACCESSORIES, KIT, LEAD_TIMES, FREIGHT, families, familyFor, parts, partPhoto, DEMO };
+  // Install-kit sections (by title)
+  const isKitSection = t => /install(ation)?\s+(accessories|kit)|included with each/i.test(String(t || ''));
+
+  return { REPS, MODELS, ACCESSORIES, KIT, LEAD_TIMES, FREIGHT, families, familyFor, parts, partPhoto, isKitSection, DEMO };
 })();

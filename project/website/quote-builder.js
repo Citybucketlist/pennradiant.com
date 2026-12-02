@@ -121,7 +121,7 @@
         field('Part #', base + '.part_no', { ac: true, ph: 'Type a part # or name' }) +
         field('Unit price', base + '.unit_price', { num: true, ph: 'Included' }) + '</div>' +
       '<div class="row">' + field('Description', base + '.desc', { ph: 'Fills in from the catalog' }) + '</div>' +
-      (L.partPhoto(it.part_no) ? '<label class="chk photo-chk"><img src="' + (window.QUOTE_ASSETS || '../assets/') + L.partPhoto(it.part_no) + '" alt=""><input type="checkbox" data-p="' + base + '.photo"' + (it.photo !== false ? ' checked' : '') + '>Show photo on quote</label>' : '') +
+      (L.partPhoto(it.part_no) ? '<label class="chk photo-chk"><img src="' + (window.QUOTE_ASSETS || '../assets/') + L.partPhoto(it.part_no) + '" alt=""><input type="checkbox" data-p="' + base + '.photo"' + ((it.photo === true || (it.photo == null && String(it.unit_price == null ? '' : it.unit_price).trim() !== '')) ? ' checked' : '') + '>Show photo on quote</label>' : '') +
       '</div>';
   }
 
@@ -179,6 +179,7 @@
         '<button class="ib" data-act="up-group" data-g="' + gi + '"' + (gi === 0 ? ' disabled' : '') + ' title="Move section up">↑</button>' +
         '<button class="ib" data-act="down-group" data-g="' + gi + '"' + (gi === Q.groups.length - 1 ? ' disabled' : '') + ' title="Move section down">↓</button>' +
         '<button class="ib x" data-act="del-group" data-g="' + gi + '" title="Remove section">✕</button></div>';
+      if (L.KIT.photo && L.isKitSection(g.title)) h += '<label class="chk photo-chk"><img src="' + (window.QUOTE_ASSETS || '../assets/') + L.KIT.photo + '" alt=""><input type="checkbox" data-p="groups.' + gi + '.kit_photo"' + (g.kit_photo !== false ? ' checked' : '') + '>Show kit photo</label>';
       g.items.forEach((it, ii) => { h += itemHtml(gi, ii, it, g.items.length); });
       h += '<div class="add-row"><button class="addb" data-act="add-heater" data-g="' + gi + '">+ Heater</button><button class="addb" data-act="add-part" data-g="' + gi + '">+ Part</button></div></div>';
     });
@@ -452,6 +453,12 @@
       if (!!L.partPhoto(v) !== !!el.closest('.it').querySelector('.photo-chk')) refresh = true;
     }
     if (/\.desc$/.test(p)) getPath(Q, p.replace(/\.desc$/, ''))._autoDesc = false;
+    const mPrice = /^groups\.(\d+)\.items\.(\d+)\.unit_price$/.exec(p);
+    if (mPrice) {
+      const it = itemAt(+mPrice[1], +mPrice[2]);
+      const box = el.closest('.it') && el.closest('.it').querySelector('[data-p$=".photo"]');
+      if (box && it.photo == null) box.checked = String(v).trim() !== '';
+    }
 
     if (refresh) rerenderKeepFocus();
     else if (/^(tax\.|customer\.line|second\.)/.test(p)) refreshTax();

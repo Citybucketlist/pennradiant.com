@@ -214,7 +214,9 @@
 
   function partRow(it) {
     const L = window.QUOTE_LIBRARY;
-    const img = it.photo !== false && L && L.partPhoto ? L.partPhoto(it.part_no) : '';
+    // Photos show on priced parts by default; "Included" lines (install kits) only when ticked
+    const show = it.photo === true || (it.photo == null && it._priced);
+    const img = show && L && L.partPhoto ? L.partPhoto(it.part_no) : '';
     const text = ((it.part_no || '').trim() ? '<span class="pn">#' + esc(it.part_no.trim()) + '</span>' : '') + typeset(it.desc);
     return '<tr class="part' + (img ? ' has-photo' : '') + '">' +
       '<td class="qty">' + esc(it.qty) + '</td>' +
@@ -245,6 +247,9 @@
     let rows = '';
     (q.groups || []).forEach(g => {
       if ((g.title || '').trim()) rows += '<tr class="group"><td colspan="4"><div class="g">' + esc(g.title) + '</div></td></tr>';
+      const L = window.QUOTE_LIBRARY;
+      if (L && L.KIT && L.KIT.photo && L.isKitSection(g.title) && g.kit_photo !== false)
+        rows += '<tr class="kitphoto"><td></td><td colspan="3"><img src="' + A + L.KIT.photo + '" alt="Installation kit"></td></tr>';
       (g.items || []).forEach(it => { rows += it.type === 'heater' ? heaterRow(it) : partRow(it); });
     });
 

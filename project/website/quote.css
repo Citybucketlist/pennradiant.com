@@ -101,6 +101,8 @@
 
 .q tr.part td{ font-size:9.4pt; }
 .q tr.part.has-photo td{ padding-top:0.045in; padding-bottom:0.045in; vertical-align:middle; }
+.q tr.kitphoto td{ padding:0.06in 0.1in; border-bottom:1px solid var(--g15); }
+.q tr.kitphoto img{ display:block; max-width:3.2in; max-height:1.1in; object-fit:contain; }
 .q .pz{ display:grid; grid-template-columns:1fr 0.9in; column-gap:0.15in; align-items:center; }
 .q .pphoto{ width:0.9in; height:0.52in; object-fit:contain; object-position:center; justify-self:end; display:block; border-radius:3px; }
 .q .pn{ font-weight:700; color:var(--g5); margin-right:0.06in; }
