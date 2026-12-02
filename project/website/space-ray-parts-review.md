@@ -18,7 +18,7 @@ The **Fits** column below is **auto-derived and preliminary** (the catalog + par
 |---|---|:--:|---|---|
 | 42928010 | Draft Inducer Motor Replacement Kit | yes | RSTP |  |
 | 42928000 | Draft Inducer Motor Replacement Kit | yes | CB, LTS/LTU, RSTP |  |
-| 03721000 | BK Draft Inducer Motor | yes | CB, ETS/ETU, LTS/LTU, RSTP |  |
+| 03721000 | NBK Draft Inducer Motor | yes | CB, ETS/ETU, LTS/LTU, RSTP |  |
 | 42740000 | Motor Plate | yes | CB, RSTP |  |
 | 42737990 | Draft Inducer Assembly | yes | — |  |
 | 42917920 | Draft Inducer Assembly | — | — |  |
