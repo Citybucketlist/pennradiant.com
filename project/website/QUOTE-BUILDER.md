@@ -52,3 +52,14 @@ Confirm rates and out-of-state collection with Penn Radiant's accountant.
 
 ## Keep out of this repository
 The repository is public on GitHub — don't commit real customer quotes, names or prices.
+
+## Price list (private — never commit it)
+- **Load price list** (top bar) reads PennRadiant's price-list file (`*.json`, `"type": "prp-price-list"`). It is kept only in that browser's storage (`prp-price-list-v1`). The prices are **not** in this repo or on the site, and must not be added: the repo is public.
+- With a list loaded, each heater and part line shows **List $x** under the price, with **Use** to copy it in. It's a guide only: the quote shows whatever price Mike types.
+- Heater lines match by model: series + Btu + tube length + ALC/CNG, and stage from N5/L5 (single) or N7/L7 (two). With no length (e.g. `CB50-N5`, `PGR75`) every matching length is shown; with no stage digit, both stages.
+- Accessory parts on the list that aren't in the site catalog are added to the part lookup (source "Space-Ray list").
+- The file is built from Space-Ray's price sheets (S17300 tube heaters, S17500 WB patio heaters). Make a new one when Space-Ray issues a new list.
+
+## Part lookup
+- Search from **Part #** or, when no part # is set yet, from **Description**.
+- Matching ignores plurals and hyphens and knows "ignitor" = "igniter". Best matches come first: part-number matches, then names that start with the words, then any name containing them.

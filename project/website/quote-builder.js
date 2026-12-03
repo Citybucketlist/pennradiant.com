@@ -15,6 +15,32 @@
   window.QUOTE_FAMILIES = FAMILIES;
   const PARTS = L.parts();
   const PART_BY_PN = new Map(PARTS.map(p => [p.pn, p]));
+  // Private price list (loaded from Mike's file, kept in this browser only — never part of the site)
+  let PL = L.getPriceList();
+  function addPriceListParts() {
+    if (!PL) return;
+    PL.parts.forEach(x => {
+      if (PART_BY_PN.has(x.pn)) return;
+      const p = { pn: x.pn, nm: x.desc, src: 'Space-Ray list', img: L.partPhoto(x.pn), alt: [] };
+      PARTS.push(p); PART_BY_PN.set(x.pn, p);
+    });
+  }
+  addPriceListParts();
+  const money0 = n => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+  // "List $1,775  [Use]" under a line's unit price (a guide only — Mike sets the price)
+  function listHint(gi, ii, it) {
+    if (!PL) return '';
+    const rows = it.type === 'heater' ? L.heaterListPrices(it.model, PL) : L.partListPrices(it.part_no, PL);
+    if (!rows.length) return '';
+    return '<span class="lp-k">List</span>' + rows.map(r => r.price == null
+      ? '<span class="lp-none">' + (r.label ? esc(r.label) + ': ' : '') + 'no price on Space-Ray’s sheet</span>'
+      : '<span class="lp-o">' + (r.label ? '<span class="lp-l">' + esc(r.label) + '</span>' : '') + money0(r.price) +
+        '<button class="lp-use" data-act="use-list" data-g="' + gi + '" data-i="' + ii + '" data-v="' + r.price + '" title="Use this list price">Use</button></span>'
+    ).join('') + rows.filter(r => r.note && r.price != null).slice(0, 1).map(r => '<span class="lp-note">' + esc(r.note) + '</span>').join('');
+  }
+  function refreshHint(itEl, gi, ii) {
+    const box = itEl && itEl.querySelector('.lp'); if (box) box.innerHTML = listHint(gi, ii, itemAt(gi, ii));
+  }
   const norm = s => String(s || '').toUpperCase().replace(/SPACE-?RAY/g, '').replace(/[^A-Z0-9]/g, '');
   const MODEL_BY_KEY = new Map(L.MODELS.map(m => [norm(m.model), m]));
 
@@ -83,7 +109,7 @@
     let input;
     if (opts.area) input = '<textarea ' + attrs + ' rows="' + (opts.rows || 5) + '">' + esc(v) + '</textarea>';
     else input = '<input ' + attrs + ' type="' + (opts.type || 'text') + '"' + (opts.num ? ' class="num" inputmode="decimal"' : '') + ' value="' + esc(v) + '"' + (opts.ac ? ' data-ac="1" autocomplete="off"' : '') + '>';
-    if (opts.ac) input = '<div class="ac">' + input + '<div class="ac-list"></div></div>';
+    if (opts.ac) input = '<div class="ac' + (opts.wide ? ' wide' : '') + '">' + input + '<div class="ac-list"></div></div>';
     return '<label class="f"><span>' + label + '</span>' + input + (opts.hint ? '<div class="hint">' + opts.hint + '</div>' : '') + '</label>';
   }
 
@@ -110,6 +136,7 @@
         '<div class="row c-qty">' + field('Qty', base + '.qty', { num: true }) +
           field('Model', base + '.model', { ph: "e.g. LTU75-30'-N7", list: 'qb-models' }) +
           field('Unit price', base + '.unit_price', { num: true, ph: 'Included' }) + '</div>' +
+        '<div class="lp">' + listHint(gi, ii, it) + '</div>' +
         '<div class="row">' + familySelect(base + '.family', it.family) + '</div>' +
         '<div class="row">' + field('Description line', base + '.subtitle', { ph: 'e.g. U-tube infrared tube heater · two-stage operation' }) + '</div>' +
         '<div class="row">' + field('Specs — one per line', base + '.specs', { area: true, rows: 6, ph: "75,000 Btu/h\n16'10\" overall assembled length · 138 lb" }) + '</div>' +
@@ -120,7 +147,8 @@
       '<div class="row c-qty">' + field('Qty', base + '.qty', { num: true }) +
         field('Part #', base + '.part_no', { ac: true, ph: 'Type a part # or name' }) +
         field('Unit price', base + '.unit_price', { num: true, ph: 'Included' }) + '</div>' +
-      '<div class="row">' + field('Description', base + '.desc', { ph: 'Fills in from the catalog' }) + '</div>' +
+      '<div class="lp">' + listHint(gi, ii, it) + '</div>' +
+      '<div class="row">' + field('Description', base + '.desc', { ph: 'Fills in from the part # — or type a name to search', ac: true, wide: true }) + '</div>' +
       (L.partPhoto(it.part_no) ? '<label class="chk photo-chk"><img src="' + (window.QUOTE_ASSETS || '../assets/') + L.partPhoto(it.part_no) + '" alt=""><input type="checkbox" data-p="' + base + '.photo"' + ((it.photo === true || (it.photo == null && String(it.unit_price == null ? '' : it.unit_price).trim() !== '')) ? ' checked' : '') + '>Show photo on quote</label>' : '') +
       '</div>';
   }
@@ -368,6 +396,12 @@
       case 'new': return confirmTwice(btn, 'new', 'New', () => load(blank(), 'Started a new quote'));
       case 'demo': return confirmTwice(btn, 'demo', 'Demo', () => load(Object.assign({}, L.DEMO, { date: todayIso() }), 'Loaded the demo quote (made-up data)'));
       case 'open': $('#qb-file').click(); return;
+      case 'prices': $('#qb-prices').click(); return;
+      case 'use-list': {
+        const it = itemAt(gi, ii);
+        it.unit_price = String(btn.dataset.v);
+        rerenderKeepFocus(); schedulePreview(); return;
+      }
       case 'save': {
         const blob = new Blob([JSON.stringify(Q, null, 2)], { type: 'application/json' });
         const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName('.quote.json');
@@ -393,34 +427,38 @@
 
   /* ---------------- part # suggestions ---------------- */
   let acSel = -1;
+  const SRC_RANK = { 'Install accessory': 0, 'Space-Ray': 1, 'Space-Ray list': 1 };
   function acMatches(qs) {
-    const q = qs.trim().toLowerCase();
-    if (q.length < 2) return [];
-    const words = q.split(/\s+/);
-    const flat = s => s.toLowerCase().replace(/[^a-z0-9]/g, ''), qf = flat(q);
-    const out = [];
-    for (const p of PARTS) {
-      const pn = p.pn.toLowerCase(), nm = p.nm.toLowerCase();
-      if (pn.startsWith(q) || pn.replace(/\s/g, '').startsWith(q.replace(/\s/g, '')) || words.every(w => nm.includes(w) || pn.includes(w)) ||
-          (qf && (p.alt || []).some(a => flat(a).startsWith(qf)))) out.push(p);
-      if (out.length >= 12) break;
-    }
-    return out;
+    const hits = [];
+    for (const p of PARTS) { const sc = L.matchScore(p, qs); if (sc >= 0) hits.push([sc, SRC_RANK[p.src] == null ? 2 : SRC_RANK[p.src], p]); }
+    hits.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2].nm.length - b[2].nm.length);
+    return hits.slice(0, 12).map(h => h[2]);
   }
   function acShow(input) {
     const list = input.parentNode.querySelector('.ac-list');
-    const m = acMatches(input.value);
+    const v = input.value.trim(), isDesc = /\.desc$/.test(input.dataset.p);
+    const close = () => { list.classList.remove('open'); list.innerHTML = ''; };
     acSel = -1;
-    if (!m.length || PART_BY_PN.has(input.value.trim())) { list.classList.remove('open'); list.innerHTML = ''; return; }
+    if (v.length < 2 || (!isDesc && PART_BY_PN.has(v))) return close();
+    const m = acMatches(v);
+    if (!m.length) {
+      if (v.length < 3) return close();
+      list.innerHTML = '<div class="ac-none">No catalog match for “' + esc(v) + '”.' + (isDesc ? ' Keep typing to write your own description.' : ' Check the number, or type the name in Description.') + '</div>';
+      return list.classList.add('open');
+    }
     const A = window.QUOTE_ASSETS || '../assets/';
-    list.innerHTML = m.map(p => '<div class="ac-item' + (p.img ? ' with-img' : '') + '" data-pn="' + esc(p.pn) + '">' + (p.img ? '<img src="' + A + p.img + '" alt="">' : '') +
-      '<b>' + esc(p.pn) + '</b>' + esc(p.nm) + '<small>' + esc(p.src) + ((p.alt || []).length ? ' · replaces ' + esc(p.alt.join(', ')) : '') + (p.img ? ' · photo' : '') + '</small></div>').join('');
+    list.innerHTML = m.map(p => {
+      const lp = PL ? L.partListPrices(p.pn, PL)[0] : null;
+      return '<div class="ac-item' + (p.img ? ' with-img' : '') + '" data-pn="' + esc(p.pn) + '">' + (p.img ? '<img src="' + A + p.img + '" alt="">' : '') +
+        '<b>' + esc(p.pn) + '</b>' + esc(p.nm) + '<small>' + esc(p.src) + (lp && lp.price != null ? ' · list ' + money0(lp.price) : '') +
+        ((p.alt || []).length ? ' · replaces ' + esc(p.alt.join(', ')) : '') + (p.img ? ' · photo' : '') + '</small></div>';
+    }).join('');
     list.classList.add('open');
   }
   function acPick(input, pn) {
-    const path = input.dataset.p, base = path.replace(/\.part_no$/, '');
+    const path = input.dataset.p, base = path.replace(/\.(part_no|desc)$/, '');
     const it = getPath(Q, base), p = PART_BY_PN.get(pn);
-    it.part_no = pn; if (p) it.desc = p.nm;
+    it.part_no = pn; if (p) { it.desc = p.nm; it._autoDesc = true; }
     const list = input.parentNode.querySelector('.ac-list'); list.classList.remove('open'); list.innerHTML = '';
     rerenderKeepFocus(); schedulePreview();
   }
@@ -451,6 +489,7 @@
         }
       }
       if (!!lib !== !!el.closest('.it').querySelector('.note')) refresh = true;
+      if (!refresh) refreshHint(el.closest('.it'), +mModel[1], +mModel[2]);
     }
     if (/\.family$/.test(p)) { getPath(Q, p.replace(/\.family$/, '')).family_manual = true; }
     if (/\.made_in_usa$/.test(p)) { getPath(Q, p.replace(/\.made_in_usa$/, '')).usa_manual = true; }
@@ -462,8 +501,13 @@
       if (hit && (!String(it.desc).trim() || it._autoDesc)) { it.desc = hit.nm; it._autoDesc = true; const d = el.closest('.it').querySelector('[data-p$=".desc"]'); if (d) d.value = it.desc; }
       acShow(el);
       if (!!L.partPhoto(v) !== !!el.closest('.it').querySelector('.photo-chk')) refresh = true;
+      else refreshHint(el.closest('.it'), +mPart[1], +mPart[2]);
     }
-    if (/\.desc$/.test(p)) getPath(Q, p.replace(/\.desc$/, ''))._autoDesc = false;
+    if (/\.desc$/.test(p)) {
+      const it = getPath(Q, p.replace(/\.desc$/, ''));
+      it._autoDesc = false;
+      if (el.dataset.ac && !String(it.part_no || '').trim()) acShow(el);   // no part # yet: search by name
+    }
     const mPrice = /^groups\.(\d+)\.items\.(\d+)\.unit_price$/.exec(p);
     if (mPrice) {
       const it = itemAt(+mPrice[1], +mPrice[2]);
@@ -492,6 +536,14 @@
     } else if (e.key === 'Escape') { list.classList.remove('open'); }
   }
 
+  function priceBtn() {
+    const b = $('[data-act="prices"]'); if (!b) return;
+    b.classList.toggle('on', !!PL);
+    b.textContent = PL ? 'Price list ✓' : 'Load price list';
+    const eff = PL && PL.effective ? new Date(PL.effective + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+    b.title = PL ? PL.title + (eff ? ', effective ' + eff : '') + ' — kept in this browser only. Click to load a newer file.'
+                 : 'Load the private PennRadiant price-list file to see list prices on each line.';
+  }
   function init() {
     // pick lists
     $('#qb-lists').innerHTML =
@@ -516,6 +568,17 @@
       f.text().then(t => { try { load(JSON.parse(t), 'Opened ' + f.name); } catch (err) { toast('That file isn’t a saved quote'); } });
       e.target.value = '';
     });
+    $('#qb-prices').addEventListener('change', e => {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      f.text().then(t => {
+        try {
+          PL = L.setPriceList(JSON.parse(t)); addPriceListParts(); priceBtn(); renderForm();
+          toast('Loaded ' + PL.title + ' (' + PL.heaters.length + ' heaters, ' + PL.parts.length + ' parts)');
+        } catch (err) { toast('That file isn’t a PennRadiant price list'); }
+      });
+      e.target.value = '';
+    });
+    priceBtn();
     window.addEventListener('resize', fitPreview);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPreview);
 

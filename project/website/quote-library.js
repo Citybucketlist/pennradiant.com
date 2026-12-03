@@ -184,5 +184,97 @@ window.QUOTE_LIBRARY = (function () {
   // Install-kit sections (by title)
   const isKitSection = t => /install(ation)?\s+(accessories|kit)|included with each/i.test(String(t || ''));
 
-  return { REPS, MODELS, ACCESSORIES, KIT, LEAD_TIMES, FREIGHT, families, familyFor, parts, partPhoto, isKitSection, DEMO };
+  /* ---------------- price list ----------------
+     PennRadiant's price list is NOT part of the site. Mike loads it from a private
+     file (Price list button); it is kept only in this browser's storage. */
+  const PRICE_KEY = 'prp-price-list-v1';
+  function indexPriceList(o) {
+    const byKey = new Map();
+    o.heaters.forEach(h => { const k = String(h.key).toUpperCase(); if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push(h); });
+    return Object.assign({}, o, { byKey, byPn: new Map(o.parts.map(x => [x.pn, x])) });
+  }
+  function getPriceList() {
+    try { const o = JSON.parse(localStorage.getItem(PRICE_KEY) || 'null'); return o && o.type === 'prp-price-list' ? indexPriceList(o) : null; } catch (e) { return null; }
+  }
+  function setPriceList(o) {
+    if (!o || o.type !== 'prp-price-list' || !Array.isArray(o.heaters) || !Array.isArray(o.parts)) throw new Error('not a price list');
+    localStorage.setItem(PRICE_KEY, JSON.stringify(o));
+    return indexPriceList(o);
+  }
+  // "Space-Ray LTU75-30'-N7" → { series:'LTU', base:'LTU75', len:'30', flags:[], gas:'N', stage:'7' }
+  function parseModel(s) {
+    const t = String(s || '').toUpperCase().replace(/SPACE[\s-]?RAY/g, '').replace(/[’'′"″\s]/g, '');
+    const toks = t.split('-').filter(Boolean);
+    const m = /^([A-Z]+)(\d+)(C?)$/.exec(toks[0] || '');
+    if (!m) return null;
+    const out = { series: m[1], base: m[1] + m[2] + m[3], len: '', flags: [], gas: '', stage: '' };
+    toks.slice(1).forEach(k => {
+      if (/^\d+$/.test(k)) out.len = k;
+      else if (k === 'ALC' || k === 'CNG' || k === 'MG') out.flags.push(k);
+      else { const g = /^([NL])(\d*)$/.exec(k); if (g) { out.gas = g[1]; out.stage = g[2]; } }
+    });
+    return out;
+  }
+  // List price(s) for a heater model line → [{ price, label, note }]
+  function heaterListPrices(model, PL) {
+    const p = parseModel(model);
+    if (!p || !PL) return [];
+    let rows;
+    if (p.series === 'WB') {
+      rows = PL.heaters.filter(h => {
+        const k = String(h.key).toUpperCase().split('-');           // WB35, N7, (MG)
+        if (k[0] !== p.base) return false;
+        if (p.gas && k[1][0] !== p.gas) return false;
+        if (p.stage && k[1].slice(1) !== p.stage) return false;
+        return (k[2] === 'MG') === p.flags.includes('MG');
+      });
+      return rows.map(h => ({ price: h.price, label: rows.length > 1 ? h.model : '', note: h.note || '' }));
+    }
+    const flags = ['ALC', 'CNG'].filter(f => p.flags.includes(f)).map(f => '-' + f).join('');
+    const get = k => PL.byKey.get(k) || [];
+    rows = p.len ? get(p.base + '-' + p.len + flags) : [];
+    if (!rows.length && p.len) rows = get(p.base + flags);                       // RSTP has no length in its key
+    if (!rows.length && !p.len) rows = PL.heaters.filter(h => String(h.key).toUpperCase().replace(/-\d+(?=-|$)/, '') === p.base + flags);
+    if (p.stage === '5') rows = rows.filter(h => h.stage === 'single');
+    if (p.stage === '7') rows = rows.filter(h => h.stage === 'two');
+    const lens = new Set(rows.map(h => h.length)), stages = new Set(rows.map(h => h.stage));
+    return rows.map(h => ({
+      price: h.price,
+      label: [lens.size > 1 ? h.length + '′' : '', stages.size > 1 ? (h.stage === 'two' ? 'two-stage' : 'single-stage') : ''].filter(Boolean).join(' '),
+      note: h.note || ''
+    }));
+  }
+  function partListPrices(pn, PL) {
+    const x = PL && PL.byPn.get(String(pn || '').trim());
+    if (!x) return [];
+    const src = { S17300: 'tube-heater list', S17500: 'patio-heater list' };
+    const all = [{ price: x.price, src: x.src }].concat(x.other_prices || []);
+    return all.map(a => ({ price: a.price, label: all.length > 1 ? src[a.src] || '' : '', note: '' }));
+  }
+
+  /* ---------------- forgiving name search ---------------- */
+  const SPELL = [[/\bignitors?\b/g, 'igniter'], [/\bthermo stats?\b/g, 'thermostat'], [/\bsensers?\b/g, 'sensor']];
+  function normText(s) {
+    let t = ' ' + String(s || '').toLowerCase().replace(/[–—-]/g, ' ').replace(/[^a-z0-9./"'#+ ]+/g, ' ') + ' ';
+    SPELL.forEach(([a, b]) => { t = t.replace(a, b); });
+    return t.replace(/\s+/g, ' ');
+  }
+  const stem = w => (w.length > 3 && /s$/.test(w) && !/ss$/.test(w)) ? w.slice(0, -1) : w;
+  // score < 0 means no match; lower is better
+  function matchScore(p, q) {
+    const raw = String(q || '').trim().toLowerCase();
+    if (raw.length < 2) return -1;
+    const pn = String(p.pn).toLowerCase(), flat = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (pn === raw || flat(pn) === flat(raw)) return 0;
+    if (pn.startsWith(raw) || (flat(raw) && flat(pn).startsWith(flat(raw)))) return 1;
+    if (flat(raw) && (p.alt || []).some(a => flat(a).startsWith(flat(raw)))) return 1;
+    const name = normText(p.nm), words = normText(raw).trim().split(' ').filter(Boolean).map(stem);
+    if (!words.length || !words.every(w => name.includes(w) || pn.includes(w))) return -1;
+    if (name.startsWith(' ' + words.join(' '))) return 2;
+    if (words.every(w => name.includes(' ' + w) || pn.includes(w))) return 3;
+    return 4;
+  }
+
+  return { REPS, MODELS, ACCESSORIES, KIT, LEAD_TIMES, FREIGHT, families, familyFor, parts, partPhoto, isKitSection, DEMO,
+           getPriceList, setPriceList, parseModel, heaterListPrices, partListPrices, matchScore };
 })();
