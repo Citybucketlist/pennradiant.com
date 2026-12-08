@@ -52,11 +52,14 @@ const NAV = [
 
 function Header({ active }) {
   const ext = (h)=> /^https?:/.test(h);
+  /* phone/tablet menu: burger opens the nav as a stacked list; tap a parent to show its submenu */
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [openSub, setOpenSub] = useState(null);
   return (
-    <header className="hdr hdr-blue">
+    <header className={"hdr hdr-blue"+(menuOpen?" menu-open":"")}>
       <div className="wrap hdr-main">
         <div className="left">
-          <button className="burger" aria-label="Menu"><I.menu width="26" height="26"/></button>
+          <button className="burger" aria-label={menuOpen?"Close menu":"Menu"} aria-expanded={menuOpen} onClick={()=>setMenuOpen(o=>!o)}>{menuOpen?<I.x width="26" height="26"/>:<I.menu width="26" height="26"/>}</button>
           <a href="index.html"><img className="hdr-logo" src={A+"/logos/pennradiant-red.png"} alt="PennRadiant.com"/></a>
           <img className="lf" src={A+"/logos/usa-flag.png"} alt="USA"/>
         </div>
@@ -66,12 +69,14 @@ function Header({ active }) {
       </div>
       <nav className="hdr-nav navy"><div className="wrap">
         {NAV.map((n,idx)=>(
-          <div className="navitem" key={idx}>
-            <a className={active===n.label?"active":""} href={n.href||"#"} {...(n.external?{target:"_blank",rel:"noreferrer"}:{})}>
+          <div className={"navitem"+(openSub===idx?" sub-open":"")} key={idx}>
+            <a className={active===n.label?"active":""} href={n.href||"#"} {...(n.external?{target:"_blank",rel:"noreferrer"}:{})}
+               onClick={n.sub?(e=>{ if(window.matchMedia("(max-width:900px)").matches){ e.preventDefault(); setOpenSub(openSub===idx?null:idx); } }):undefined}>
               {n.label}{n.sub && <I.chevD className="caret"/>}
             </a>
             {n.sub && (
               <div className={"dropdown"+(n.sub.length>9?" two":"")}>
+                {n.href && <a className="dd-mobile-only" href={n.href}>All {n.label}</a>}
                 {n.sub.map(([label,href,mod],j)=>(
                   href
                     ? <a key={j} className={mod==="sub"?"dd-sub":undefined} href={href} {...(ext(href)?{target:"_blank",rel:"noreferrer"}:{})}>{label}</a>
@@ -84,10 +89,10 @@ function Header({ active }) {
         <span className="nav-tagline">Built to Last in the USA · <b>Since 1965</b></span>
       </div></nav>
       <div className="searchbar"><div className="wrap inner">
-        <I.search width="18" height="18" style={{color:"var(--prp-gray-500)"}}/>
+        <I.search className="sb-icon" width="18" height="18" style={{color:"var(--prp-gray-500)"}}/>
         <input id="site-search" placeholder="Search parts — part # or item name…" onKeyDown={e=>{if(e.key==="Enter")goSearch(e.target.value);}}/>
-        <a className="btn btn-red btn-sm" onClick={()=>goSearch(document.getElementById("site-search").value)} style={{cursor:"pointer"}}>Search</a>
-        <a className="btn btn-outline btn-sm" href="contact.html">Request a Quote</a>
+        <a className="btn btn-red btn-sm sb-go" onClick={()=>goSearch(document.getElementById("site-search").value)} style={{cursor:"pointer"}}>Search</a>
+        <a className="btn btn-outline btn-sm sb-quote" href="contact.html">Request a Quote</a>
       </div></div>
     </header>
   );
@@ -146,7 +151,7 @@ function PartsFinder() {
         <div className="pf-input">
           <I.search width="20" height="20"/>
           <input id="pf-search" placeholder="Part # or Item Name" onKeyDown={e=>{if(e.key==="Enter")goSearch(e.target.value);}}/>
-          <a className="btn btn-red btn-sm" onClick={()=>goSearch(document.getElementById("pf-search").value)} style={{cursor:"pointer"}}>Find</a>
+          <a className="btn btn-red btn-sm sb-go" onClick={()=>goSearch(document.getElementById("pf-search").value)} style={{cursor:"pointer"}}>Find</a>
         </div>
       </div>
     </div></section>
