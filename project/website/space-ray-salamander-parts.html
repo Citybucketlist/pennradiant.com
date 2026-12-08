@@ -39,10 +39,11 @@
 .pgroup-h span{color:var(--prp-red)}
 .pgroup-h .ct{float:right;font-size:12px;font-weight:700;color:var(--fg-3,#7a8794);text-transform:none;letter-spacing:0}
 </style>
+<link rel="stylesheet" href="mobile.css?v=1">
 </head>
 <body>
 <div id="root"></div>
-<script type="text/babel" src="site.jsx?v=26"></script>
+<script type="text/babel" src="site.jsx?v=27"></script>
 <script type="text/babel">
 const A = PRP_A, I = PRP_I;
 const ITEMS = (window.SR_PARTS||[]).filter(p=>p.cat==="salamander");
@@ -53,7 +54,7 @@ function PartCard({ p }) {
   const title = p.pn || p.nm;
   return (
     <a className="pcard" href={"part-detail.html?pn="+p.id}>
-      {img ? <div className="ph"><img src={A+"/products/"+img} alt={title}/></div>
+      {img ? <div className="ph"><img loading="lazy" src={A+"/products/"+img} alt={title}/></div>
             : <div className="ph none">Image coming soon</div>}
       <div className="body">
         <div className="pn">{title}</div>

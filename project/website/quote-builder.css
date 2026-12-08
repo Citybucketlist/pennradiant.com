@@ -141,3 +141,44 @@ label.f > span{ display:block; font-size:10.5px; font-weight:700; letter-spacing
 .ac.wide .ac-list{ right:0; }
 .ac-none{ padding:8px 10px; font-size:12.5px; color:var(--qb-g5); }
 
+/* ---------- Phones & tablets (screen only — printing and PDFs are untouched) ---------- */
+@media screen and (max-width:900px){
+  html,body{ height:auto; }
+  body.qb{ overflow:auto; }
+  .qb-top{ position:sticky; top:0; z-index:40; height:auto; flex-direction:column; align-items:stretch; gap:8px; padding:10px 0 10px; }
+  .qb-brand{ padding:0 14px; gap:10px; }
+  .qb-brand img{ height:26px; }
+  .qb-brand .t{ font-size:18px; white-space:nowrap; }
+  .qb-brand .pill{ margin-left:auto; }
+  .qb-actions{ overflow-x:auto; padding:1px 14px; scrollbar-width:none; }
+  .qb-actions::-webkit-scrollbar{ display:none; }
+  .qb-btn{ flex:none; min-height:42px; font-size:15px; }
+  .qb-btn.primary{ order:-1; }
+  .qb-main{ grid-template-columns:minmax(0,1fr); height:auto; }
+  .qb-form{ overflow:visible; border-right:0; padding:12px 12px 4px; }
+  .qb-preview{ overflow:hidden; padding:14px 12px 40px; }
+  .pv-bar{ flex-wrap:wrap; }
+  .f input, .f select, .f textarea, .grp-head input{ font-size:16px; min-height:42px; }
+  label.f > span{ font-size:11.5px; letter-spacing:.06em; }
+  .seg button{ min-height:38px; font-size:14px; white-space:nowrap; padding:5px 9px; }
+  .ib{ min-height:34px; font-size:13.5px; padding:4px 11px; }
+  .addb{ min-height:42px; font-size:14px; }
+  .chk{ font-size:15px; min-height:34px; }
+  .chk input{ width:20px; height:20px; }
+  .hint, .note, .lp{ font-size:13.5px; }
+  .ac-list{ right:0; }
+}
+@media screen and (max-width:640px){
+  .qb-form .c3, .qb-form .c-meta{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .qb-form .c2{ grid-template-columns:minmax(0,1fr); }
+  .qb-form .c-qty{ grid-template-columns:64px minmax(0,1fr); }
+  .qb-form .c-qty > :nth-child(3){ grid-column:1 / -1; }
+  .opt{ grid-template-columns:minmax(0,1fr) 92px 34px; }
+  .ac-list{ right:0 !important; }
+  .fc h3{ flex-wrap:wrap; }
+}
+@media screen and (max-width:345px){
+  .qb-brand .pill{ display:none; }
+  .grp-head{ flex-wrap:wrap; }
+  .grp-head input{ flex:1 0 100%; }
+}

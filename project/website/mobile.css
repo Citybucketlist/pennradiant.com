@@ -1,0 +1,431 @@
+/* ============================================================================
+   PennRadiant.com — phone & tablet layout.
+   Loaded LAST on every page (after styles.css and the page's own <style>), so
+   these rules win. Everything that changes a layout sits inside a screen-only
+   max-width query: the desktop design above 1248px, printing and PDFs are not
+   touched by this file. (quote-builder.html has its own rules in its own CSS.)
+     ≤1248  side margins once the page is narrower than the 1200px layout
+     ≤1100  small laptops / iPad landscape
+     ≤900   tablets: slide-down menu replaces the hover dropdowns
+     ≤640   phones
+   ============================================================================ */
+
+/* parts that only exist for phones/tablets */
+.navsub,.nav-cta,.nav-shade,.car-cap,.btn-ic{display:none}
+.slide picture{display:contents}
+
+/* ---------- side margins (sections ran edge-to-edge below 1248px) ---------- */
+@media screen and (max-width:1248px){
+  .wrap.wrap.wrap{padding-left:24px;padding-right:24px}
+}
+
+/* ---------- small laptops / iPad landscape ---------- */
+@media screen and (max-width:1100px){
+  .blocks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .scards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .scard-thumb.lg{width:132px;height:106px}
+  .hdr-nav .nav-tagline{display:none}
+}
+
+/* ---------- tablets & phones ---------- */
+@media screen and (max-width:900px){
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  html.menu-open,html.menu-open body{overflow:hidden}
+
+  /* no single words left alone on a last line */
+  h1,h2,h3,h4,.desc,.sub,.nm,.cap,figcaption,.car-cap b,.pd-parts b,.iw-parts b,.eyebrow,.pd-sub,.pd-nm,.lede,.df-cap,.crumb span{text-wrap:balance}
+  p,li,dd{text-wrap:pretty}
+
+  /* header bar */
+  .hdr-blue .hdr-main{padding-block:10px;gap:12px}
+  .hdr-blue .left{gap:12px;min-width:0}
+  .hdr-blue .burger{display:grid;place-items:center;width:44px;height:44px;margin-left:-10px;border-radius:var(--r-sm);flex:none}
+  .hdr-blue .hdr-logo{height:36px;width:auto;max-width:none}
+  .hdr-blue .lf{height:30px;max-width:none}
+  .hdr-blue .contact .phone{font-size:21px;white-space:nowrap}
+
+  /* slide-down menu */
+  .hdr-nav.navy{display:none;position:absolute;left:0;right:0;top:100%;z-index:70;max-height:calc(100vh - 130px);max-height:calc(100dvh - 130px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;box-shadow:0 18px 30px rgba(0,0,0,.35)}
+  .hdr.open .hdr-nav.navy{display:block}
+  .hdr-nav .wrap.wrap.wrap{display:block;overflow:visible;padding:0}
+  .navitem{display:flex;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.13)}
+  .navitem > a{flex:1;font-size:18px;padding:14px 20px;min-height:52px}
+  .navitem > a .caret{display:none}
+  .navitem:hover > a{background:none}
+  .navitem > a.active,.navitem:hover > a.active{background:none;box-shadow:inset 5px 0 0 var(--prp-red)}
+  .navsub{display:grid;place-items:center;width:60px;border:0;border-left:1px solid rgba(255,255,255,.13);background:none;color:#fff}
+  .navsub svg{transition:transform .18s}
+  .sub-open .navsub svg{transform:rotate(180deg)}
+  .dropdown,.dropdown.two,.navitem:hover .dropdown{display:none;position:static;width:100%;min-width:0;column-count:1;background:rgba(0,0,0,.24);border:0;border-radius:0;box-shadow:none;padding:4px 0 10px}
+  .navitem.sub-open .dropdown{display:block}
+  .dropdown a{color:#fff;font-size:16.5px;padding:12px 20px 12px 32px;border-radius:0;white-space:normal}
+  .dropdown a:hover{background:rgba(255,255,255,.08);color:#fff}
+  .dropdown .dd-head,.dropdown .dd-head:first-child{color:#9fc0d8;font-size:12px;border:0;margin:0;padding:12px 20px 4px 32px}
+  .nav-cta{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:18px 20px 22px}
+  .nav-cta .btn{justify-content:center;padding:13px 10px}
+  .hdr.open .nav-shade{display:block;position:fixed;inset:0;z-index:-1;background:rgba(8,20,30,.55)}
+
+  /* search row */
+  .searchbar{position:relative}
+  .searchbar .inner{padding-top:9px;padding-bottom:9px}
+  .searchbar .inner > svg{display:none}
+  .searchbar input{min-width:0;height:44px;padding:0 14px;text-overflow:ellipsis}
+  .searchbar .btn{height:44px;flex:none}
+
+  /* iPhones zoom the page when a field's text is under 16px */
+  input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px !important}
+
+  section[id]{scroll-margin-top:130px}
+
+  /* breadcrumbs */
+  .crumb{flex-wrap:wrap;gap:4px 8px;padding-top:14px;padding-bottom:14px}
+  .crumb svg{flex:none}
+
+  /* single-column grids must be allowed to shrink to the screen */
+  .contact-grid{grid-template-columns:minmax(0,1fr)}
+  .contact-grid > :last-child{order:-1} /* quote form first — every Request a Quote button lands here */
+  .model-hero .inner{grid-template-columns:minmax(0,1fr)}
+  .toprow{grid-template-columns:minmax(0,1fr)}
+  .catgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  /* sections with two columns that never collapsed */
+  .wb-split,.wb-split.rev{grid-template-columns:minmax(0,1fr)}
+  .hist-hero-copy br{display:none}
+
+  /* part / product photos */
+  .pd-wrap{grid-template-columns:minmax(0,1fr)}
+
+  /* wide spec tables: model stays put, the rest slides sideways */
+  .df-tablewrap,.xr-wrap{-webkit-overflow-scrolling:touch}
+}
+
+/* tablets only: keep the product photo beside the copy */
+@media screen and (min-width:641px) and (max-width:900px){
+  .model-hero .inner{grid-template-columns:230px minmax(0,1fr);gap:26px}
+  .human-check input{height:40px;text-align:center}
+  .ft .contact-meta a{color:#fff}
+}
+
+/* ---------- phones ---------- */
+@media screen and (max-width:640px){
+  .wrap.wrap.wrap{padding-left:16px;padding-right:16px}
+  .section{padding-top:32px;padding-bottom:32px}
+
+  /* header */
+  .hdr-blue .hdr-main{padding-block:6px;gap:8px}
+  .hdr-blue .left{gap:8px}
+  .hdr-blue .hdr-logo{height:27px}
+  .hdr-blue .lf{height:19px}
+  .hdr-blue .contact .phone{font-size:17px;min-height:44px}
+  .hdr-blue .contact .phone svg{display:none}
+  .hdr-nav.navy{max-height:calc(100vh - 118px);max-height:calc(100dvh - 118px)}
+  .searchbar .inner{gap:8px;padding-top:7px;padding-bottom:7px}
+  .searchbar .btn-outline{display:none}
+  .searchbar .btn-red{width:48px;padding:0;justify-content:center}
+  .searchbar .btn-ic{display:block}
+  .searchbar .btn-tx{display:none}
+
+  /* rotating banner: full artwork, title in real text underneath */
+  .carousel .car-arrow,.carousel .car-dots{display:none}
+  .car-cap{display:flex;align-items:stretch;background:var(--prp-ink);color:#fff;min-height:58px}
+  .car-cap button{flex:none;width:48px;border:0;background:none;color:#fff;display:grid;place-items:center}
+  .car-cap a{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:9px 2px;line-height:1.2}
+  .car-cap b{font-size:17px;font-weight:700}
+  .car-cap small{font-size:13.5px;color:#c9c8cc;margin-top:2px}
+
+  /* home intro + section headings */
+  .intro-inner{padding-block:20px}
+  .intro-h1{font-size:27px}
+  .eyebrow-row{flex-wrap:wrap;gap:8px 16px;margin-bottom:16px}
+  .eyebrow-row h2{font-size:23px;line-height:1.08}
+
+  /* category blocks: two across, name always readable */
+  .blocks{gap:10px}
+  .block{min-height:0;display:flex;flex-direction:column}
+  .block-head{flex-direction:column;gap:0;padding-right:0}
+  .block-tag{width:100%;padding:10px 16px 11px 11px;clip-path:polygon(0 0,100% 0,calc(100% - 11px) 100%,0 100%)}
+  .block-tag .t1{font-size:11.5px;letter-spacing:.03em}
+  .block-tag .t2{font-size:16px;margin-top:3px;letter-spacing:-.01em}
+  .block-spec{min-width:0;gap:3px;padding:9px 8px 0 11px;font-size:13px}
+  .block-spec span{gap:5px}
+  .block-img{position:static;margin-top:auto;height:116px;padding-top:6px}
+
+  /* parts finder */
+  .pf-inner{flex-wrap:wrap;gap:10px 14px;padding-top:20px;padding-bottom:22px}
+  .pf-icon{width:64px;height:64px}
+  .pf-field{flex:1 0 100%;min-width:0}
+  .pf-input{padding:5px 5px 5px 13px}
+  .pf-input input{min-width:0;width:100%;height:38px}
+  .pf-input .btn{height:40px;flex:none}
+
+  /* dark feature band */
+  .band-inner{padding-block:40px}
+  .band h2{font-size:28px}
+  .band li{font-size:16px}
+  .band-shade{background:rgba(10,10,12,.74)}
+
+  /* brand logos */
+  .wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .wall .cell{height:64px}
+
+  /* page title bars */
+  .pagehero{padding:26px 0}
+  .pagehero h1{font-size:31px}
+  .pagehero .hero-logo{height:42px;margin-bottom:12px}
+  .pagehero.with-photo .wrap{gap:14px}
+
+  /* category cards: one per row, photo on the right */
+  .scards{grid-template-columns:minmax(0,1fr);gap:10px}
+  .scard{padding:15px 14px}
+  .scard-thumb,.scard-thumb.lg{width:112px;height:88px}
+
+  .catgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+
+  /* model / parts pages */
+  .model-hero .inner{gap:16px;padding-top:20px;padding-bottom:24px}
+  .model-hero .icon{max-width:210px}
+  .model-hero h1{font-size:28px}
+  .model-actions .btn,.model-actions{width:100%}
+  .model-actions .btn{justify-content:center}
+  .spec-chips{gap:7px}
+  .spec-chips .chip{padding:6px 11px}
+  .topcard .qa{width:46px;height:46px}
+
+  .group-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:0 16px}
+  .group-tabs::-webkit-scrollbar{display:none}
+  .gtab{flex:none;white-space:nowrap;margin-bottom:0;padding:14px 12px}
+  .diagram{padding:10px 8px 14px}
+
+  /* parts list: each part becomes its own row card */
+  .parts-table,.parts-table tbody{display:block}
+  .parts-table thead{display:none}
+  .parts-table tbody tr{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:2px 11px;align-items:start;padding:15px 0 16px;border-bottom:1px solid var(--prp-gray-150)}
+  .parts-table tbody tr:hover{background:none}
+  .parts-table tbody td{display:block;padding:0;border:0;width:auto}
+  .parts-table td.no-col{width:auto;grid-column:1;grid-row:1 / span 2}
+  .parts-table td.pn{grid-column:2;grid-row:1;font-size:15px;color:var(--prp-gray-700);white-space:normal;line-height:26px}
+  .parts-table td.price-col{width:auto;grid-column:3;grid-row:1;line-height:26px}
+  .parts-table td.desc{grid-column:2 / -1;grid-row:2;font-size:17px;line-height:1.3}
+  .parts-table td.qty-col{display:block;width:auto;grid-column:2;grid-row:3;margin-top:11px}
+  .parts-table td.act-col{width:auto;grid-column:3;grid-row:3;margin-top:11px;align-self:center}
+  .parts-table .act-col .btn{height:44px}
+  .qstep button{width:44px;height:42px;font-size:20px}
+  .qstep span{width:40px;height:42px}
+
+  .quotebar .inner{gap:10px;padding-top:10px;padding-bottom:10px}
+  .quotebar .lbl{font-size:14px;line-height:1.25}
+  .quotebar .lbl span{display:block;margin-left:0}
+  .quotebar .btn{font-size:15px;padding:12px 14px}
+
+  /* contact */
+  .contact-grid{gap:22px}
+  .addr-card{padding:16px;margin-bottom:10px}
+  .form-body,.form-card .h{padding-left:16px;padding-right:16px}
+  .fld-row{grid-template-columns:minmax(0,1fr);gap:0}
+  .human-check input{height:44px;text-align:center}
+  .consent input{width:22px;height:22px;margin-top:0}
+
+  /* history */
+  .hist-lede{font-size:18px}
+  .tl-row{gap:12px}
+  .tl-year{width:66px;font-size:21px}
+  .stat .n{font-size:32px}
+
+  /* footer */
+  .ft{padding-top:34px}
+  .ft-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 18px}
+  .ft-grid > div:first-child,.ft-grid > div:last-child{grid-column:1 / -1}
+  .ft p{max-width:none}
+  .ft ul{gap:2px}
+  .ft ul a{display:block;padding:8px 0;font-size:16px}
+  .ft .contact-meta a{display:inline-block;padding:5px 0;font-size:17px;color:#fff}
+  .ft-bottom{flex-direction:column;align-items:flex-start;gap:4px;padding-top:16px;padding-bottom:20px}
+  /* ----- page-specific layouts ----- */
+
+  /* readable text: nothing that carries information under 14px */
+  .df-note,.df-cap,.parts-note,.elnote,.cnote,.dfnote,.hw-note,.mnote,.pd-xref .note,.no-solicit p,.consent span,.sr-count,.xr-count,.wpm-hint,.iw-note,.mk-quote-note,.pih-note,.pih-price,.diagram .cap,.prp-caption{font-size:14.5px;line-height:1.5;color:var(--fg-2)}
+  .ccard .desc,.dfcard .desc,.pd-parts .sub,.iw-parts .sub,.pih-sub,.df-config .cd,.df-dims .sub,.xr-note p,.legend{font-size:15px;line-height:1.5}
+  .ccard .sub,.ccard .specs,.dfcard .specs,.ccard .quote,.dfcard .quote,.human-check .lbl,.fld label,.spec-chips .chip{font-size:14px}
+  .pd-desc,.pd-blurb,.pd-feats li,.pd-spec .row,.iw-spec,.iw-feats li,.cc-feats li,.cc-split p,.pih-body p,.iw-hero p,.df-hero p,.cc-hero p,.pih-hero p,.legal-body p,.doc-list a{font-size:16px}
+  .ccard .brand,.dfcard .brand,.rcard .brand,.pcard .brand,.pd-parts .eb,.iw-parts .eb,.pd-xref .eb,.df-config .eb,.df-ctl .cl,.df-mount .code,.topcard .info .pn,.xr-brand,.xr-heatlbl{font-size:12.5px}
+  .iw-badge,.df-badge,.cc-badge,.pih-badge,.pih-chip,.tq-badge,.wb-badge,.mk-spec,.pd-tag,.dfcard .tag{font-size:13.5px}
+
+  /* parts lists: photo left, part number and name right */
+  .pgrid,.elgrid,.hwf-grid,.mk-rel{grid-template-columns:minmax(0,1fr);gap:10px}
+  .pcard,.elcard,.mk-rel > a{flex-direction:row;align-items:stretch;display:flex}
+  .pcard .ph,.pcard .ph.none,.elcard .ph,.mk-rel > a > :first-child{flex:none;width:118px;height:auto;min-height:104px;padding:8px;border-bottom:0;border-right:1px solid var(--prp-gray-150)}
+  .pcard .ph img,.elcard .ph img,.mk-rel img{max-height:104px}
+  .pcard .body,.elcard .body{min-width:0;padding:11px 13px 12px;justify-content:center}
+  .pcard .pn,.elcard .pn{font-size:17.5px;overflow-wrap:anywhere}
+  .pcard .nm,.elcard .sp,.elcard .old{font-size:14.5px;line-height:1.35}
+  .pcard .view,.elcard .q{margin-top:0;padding-top:7px;font-size:14px}
+  .pcard .brand{font-size:11.5px;letter-spacing:.02em;line-height:1.3;text-wrap:balance}
+  .pcard .xhit{font-size:13px}
+  .mk-rcard .bd{align-self:center}
+  .mk-rcard .pn{font-size:17.5px}
+  .mk-rcard .nm{font-size:14.5px}
+  .elcard .pr{margin-top:5px;font-size:16.5px}
+
+  /* search page box */
+  .sr-box,.xr-box{gap:8px;margin-top:12px}
+  .sr-box .fld,.xr-box .fld{margin:0;padding:0 12px;height:48px;min-width:0}
+  .sr-box .fld input,.xr-box .fld input{min-width:0;height:44px;padding:0;text-overflow:ellipsis}
+  .sr-box .btn{height:48px;padding:0 18px}
+
+  /* product cards and photos */
+  .cgrid,.dfgrid,.rgrid,.pf-grid,.df-acc,.doc-list{grid-template-columns:minmax(0,1fr)}
+  .ccard .ph{height:230px}
+  .ccard .quote,.dfcard .quote{padding:11px 16px}
+  .pd-photo{min-height:0;padding:20px 20px 58px}
+  .pd-photo img.heater{max-height:270px}
+  .pd-gallery .main{height:290px;padding:16px}
+  .pd-thumbs{flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:2px 2px 4px;margin-left:-2px;scrollbar-width:none}
+  .pd-thumbs button{flex:none;width:64px;height:64px}
+  .pd-spec .k{flex-basis:118px}
+  .pd-parts .btn,.iw-parts .btn{width:100%;justify-content:center}
+  .pd-back{padding:10px 0}
+  .pd-quote-box .pricesub{display:block;margin:2px 0 0;font-size:14px}
+  .pih-table td{text-wrap:balance}
+  .pd-xref td{white-space:nowrap;padding-right:8px}
+  .pd-xref td:last-child{white-space:normal}
+  .dk-grid,.df-mounts{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .df-mount .ph{height:118px}
+  .df-mount:last-child:nth-child(odd){grid-column:1 / -1}
+  .iw-cta .btn,.mk-cta .btn,.pih-cta .btn{flex:1 1 auto;justify-content:center}
+
+  /* Wind Blocker */
+  .wb-gallery{gap:10px}
+  .wb-gallery img{height:170px}
+  .wb-gallery img:last-child:nth-child(odd){grid-column:1 / -1;height:210px;object-position:center 30%}
+
+  /* fan model tables */
+  .df-controls{gap:16px}
+  .df-seg{display:flex}
+  .df-seg button{flex:1;min-height:44px;font-size:15px;padding:8px 10px}
+  .df-seg button small{font-size:11px}
+  .df-tablewrap::before{content:"Slide the table sideways for airflow and quotes \2192";display:block;position:sticky;left:0;font-size:13.5px;font-weight:700;color:var(--prp-blue);padding:10px 12px;border-bottom:1px solid var(--prp-gray-150)}
+  .df-table{font-size:15px}
+  .df-table th{font-size:12px;padding:10px 12px}
+  .df-table td{padding:0 12px;height:46px}
+  .df-table th:first-child,.df-table td:first-child{position:sticky;left:0;z-index:1;background:#fff;box-shadow:1px 0 0 var(--prp-gray-150),7px 0 10px -6px rgba(20,20,30,.2)}
+  .df-table th:first-child{background:var(--prp-gray-100)}
+  .df-qa{font-size:15px;padding:12px 0}
+
+  /* element cross-reference: each element becomes a card */
+  .xr-wrap{overflow:visible;border:0;border-radius:0}
+  .xr-table,.xr-table tbody{display:block;min-width:0}
+  .xr-table thead{display:none}
+  .xr-table tbody tr{display:flex;flex-direction:column;gap:11px;border:1px solid var(--prp-gray-150);border-radius:12px;padding:14px;margin-bottom:10px}
+  .xr-table tbody tr:hover{background:none}
+  .xr-table tbody td{display:block;border:0;padding:0;min-width:0 !important}
+  .xr-table a.ourpn{font-size:19px;display:inline-block;padding:2px 0}
+  .xr-table .xr-ob{font-size:13.5px}
+  .xr-table td.xr-wv{font-size:15.5px;margin-top:-8px}
+  .xr-table .xr-alts{min-width:0}
+  .xr-table .xr-alt{font-size:13.5px;padding:5px 9px}
+  .xr-table td.xr-fits{font-size:15px}
+  .xr-table td:nth-child(3)::before{content:"Fits heater models"}
+  .xr-table td:nth-child(4)::before{content:"Also replaces"}
+  section[id] .xr-table td:nth-child(1)::before{content:"Old number"}
+  section[id] .xr-table td:nth-child(2)::before{content:"Fits heater models"}
+  section[id] .xr-table td:nth-child(3)::before{content:none}
+  section[id] .xr-table td:nth-child(3){margin:0;order:4}
+  section[id] .xr-table td:nth-child(4)::before{content:"Our replacement"}
+  section[id] .xr-table td:nth-child(4){order:3}
+  section[id] .xr-table td.xr-wv{margin-top:-8px}
+  .xr-table td::before{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--prp-gray-700);margin-bottom:6px}
+  .xr-refline{flex-direction:column;gap:5px}
+  .xr-refline .xr-brand{padding-top:0}
+  .xr-brandnav a{font-size:14.5px;padding:11px 16px}
+  .xr-heaters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .xr-heater,.xr-heater .ph{width:100%}
+  .xr-heater .sub{font-size:13px}
+
+  /* infrared heater model tables */
+  .pih-table th{font-size:11.5px}
+  .pih,.pih.rev{grid-template-columns:minmax(0,1fr)}
+  .pih-table th,.pih-table td{padding-right:8px}
+  .ss-ic{width:36px !important;height:38px !important}
+  button.ss-ic{display:none !important} /* print icon — phones have View and Download */
+
+  /* manuals & spec sheets */
+  .doc-list{gap:0}
+  .doc-list a{min-height:48px;padding:9px 2px;border-bottom-color:var(--prp-gray-150)}
+  .doc-list .pdf{font-size:11px}
+
+  /* tappable diagrams: bigger targets, details open as a sheet at the bottom */
+  .dnav a{font-size:14.5px;padding:10px 14px}
+  .diagram-wrap{scroll-margin-top:124px}
+  .hotspot{transform:none;margin:-2.1% 0 0 -2.1%}
+  .hotspot::after{content:"";position:absolute;inset:-9px;border-radius:50%}
+  .hotspot.on{box-shadow:0 0 0 4px rgba(214,40,40,.4);background:rgba(214,40,40,.15)}
+  .hs-pop,.hs-pop.up,.hs-pop.down{position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;transform:none;z-index:60;border:0;border-top:4px solid var(--prp-red);border-radius:14px 14px 0 0;box-shadow:0 -10px 34px rgba(0,0,0,.28);padding:16px 18px calc(18px + env(safe-area-inset-bottom));max-height:62vh;overflow-y:auto}
+  .hs-pop .ey{font-size:13px}
+  .hs-pop .pn{font-size:22px}
+  .hs-pop .ds{font-size:16px}
+  .hs-pop .th{height:128px;background:#fff}
+  .hs-pop .go{font-size:16px;background:var(--prp-red);color:#fff;border-radius:var(--r-md);padding:12px 18px}
+  .hs-row{min-height:50px}
+  .hs-row .rt{font-size:14.5px}.hs-row .rt b{font-size:16px}
+  .hs-row .rn{flex-basis:26px;height:26px;font-size:13px}
+  .legend{columns:1}
+  .legend .ln{padding:0;border-bottom:1px solid var(--prp-gray-150);align-items:center}
+  .legend .ln a{flex:1;padding:11px 0;text-wrap:balance}
+  .legend .b{flex-basis:26px;height:26px;font-size:13px}
+
+  /* sample quote / invoice */
+  .doc-head{flex-direction:column;gap:12px;padding-top:18px;padding-bottom:18px}
+  .doc-head .logo{height:32px}
+  .doc-head .flag{height:24px}
+  .doc-head .co{text-align:left;font-size:14px}
+  .doc-head .co b{font-size:15px}
+  .doc-title{flex-direction:column;align-items:flex-start;gap:12px}
+  .doc-title .docnum{text-align:left;font-size:15px}
+  .doc .party p{font-size:15px}
+  .doc .terms,.doc .thanks,.doc .freight-note{font-size:14px;text-wrap:pretty}
+  .doc table,.doc tbody{display:block}
+  .doc thead{display:none}
+  .doc tbody tr:not(.invoice-only):not(.quote-only){display:grid;grid-template-columns:auto auto 1fr;gap:6px 6px;padding:15px 18px;border-bottom:1px solid var(--prp-gray-150)}
+  .doc tbody td{display:block;padding:0;border:0;font-size:15px}
+  .doc tbody td.pn{grid-column:1 / -1;font-size:14px}
+  .doc tbody td:nth-child(2){grid-column:1 / -1}
+  .doc tbody .desc{font-size:16px;line-height:1.3}
+  .doc tbody .sub{font-size:14px}
+  .doc tbody td:nth-child(3)::before{content:"Qty "}
+  .doc tbody td:nth-child(4)::before{content:"\00d7\00a0"}
+  .doc tbody td:nth-child(5){font-weight:800}
+  .toolbar .seg button,.toolbar .btn{min-height:44px;font-size:15px}
+  .toolbar .tb-actions{flex:1}
+  .toolbar .tb-actions .btn{flex:1;justify-content:center;white-space:nowrap}
+
+  /* links that were only a line of text tall */
+  .crumb a{padding:9px 0;margin:-9px 0}
+}
+
+/* small phones (older iPhone SE, 320–374px) */
+@media screen and (max-width:374px){
+  .hdr-blue .hdr-logo{height:24px}
+  .hdr-blue .lf{height:16px}
+  .hdr-blue .left{gap:5px}
+  .hdr-blue .contact .phone{font-size:15px}
+  .block-tag .t2{font-size:14px}
+}
+
+@media screen and (max-width:345px){
+  .hdr-blue .lf{display:none}
+  #root{overflow-x:clip}
+  .doc{overflow-x:clip}
+  .btn{white-space:normal;max-width:100%}
+  .pih-table{display:block;overflow-x:auto}
+  .searchbar .btn,.parts-table .btn,.pf-input .btn{white-space:nowrap}
+  .df-seg{overflow-x:auto;max-width:calc(100vw - 32px)}
+  .df-seg button{padding:8px 7px}
+  .pih-table,.pd-xref table{font-size:13px}
+  .pih-table td.m,.pd-xref td,.pd-xref td.b,.pd-xref td.pn{font-size:13px;padding-right:5px}
+  .pd-xref{padding-left:12px;padding-right:12px}
+  .ss-ic{width:30px !important}
+}
+
+/* phone turned sideways: don't let the header eat the screen */
+@media screen and (max-height:480px) and (max-width:940px){
+  .hdr:not(.open){position:relative}
+}

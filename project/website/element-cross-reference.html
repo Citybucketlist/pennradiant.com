@@ -71,6 +71,7 @@
 .xr-heater .sub{font-size:11px;color:var(--fg-3,#7a8794);text-align:center;line-height:1.2}
 .xr-heatlbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--fg-3,#7a8794);margin:0 0 9px}
 </style>
+<link rel="stylesheet" href="mobile.css?v=1">
 </head>
 <body>
 <div id="root"></div>
@@ -97,7 +98,7 @@
   </table>
 </noscript>
 
-<script type="text/babel" src="site.jsx?v=26"></script>
+<script type="text/babel" src="site.jsx?v=27"></script>
 <script type="text/babel">
 const { useState } = React;
 const A = PRP_A, I = PRP_I;
@@ -162,7 +163,7 @@ function App(){
         <div className="xr-box">
           <div className="fld">
             <I.search width="18" height="18" style={{color:"var(--prp-gray-500)",flex:"none"}}/>
-            <input value={q} placeholder="Part #, OEM #, UPC or heater model — e.g. 641-35661, 04877702, CH-624, UTUA-424LT…" autoFocus
+            <input value={q} placeholder="Part #, OEM #, UPC or heater model — e.g. 641-35661, 04877702, CH-624, UTUA-424LT…" autoFocus={window.innerWidth>900} enterKeyHint="search" autoCapitalize="none" autoCorrect="off" spellCheck={false}
                    onChange={e=>setQ(e.target.value)}/>
           </div>
         </div>

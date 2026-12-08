@@ -24,10 +24,11 @@
 <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
   <link rel="shortcut icon" href="favicon.ico">
+<link rel="stylesheet" href="mobile.css?v=1">
 </head>
 <body>
 <div id="root"></div>
-<script type="text/babel" src="site.jsx?v=26"></script>
+<script type="text/babel" src="site.jsx?v=27"></script>
 <script type="text/babel">
 const { useState, useRef, useEffect } = React;
 const I = PRP_I;
@@ -73,14 +74,14 @@ function ContactForm() {
         </div>
 
         <div className="fld-row">
-          <div className="fld"><label>First name</label><input required placeholder="Mike"/></div>
-          <div className="fld"><label>Last name</label><input required placeholder="Lieb"/></div>
+          <div className="fld"><label>First name</label><input required autoComplete="given-name" placeholder="Mike"/></div>
+          <div className="fld"><label>Last name</label><input required autoComplete="family-name" placeholder="Lieb"/></div>
         </div>
         <div className="fld-row">
-          <div className="fld"><label>Email</label><input type="email" required placeholder="you@company.com"/></div>
-          <div className="fld"><label>Phone</label><input placeholder="(412) 555-0142"/></div>
+          <div className="fld"><label>Email</label><input type="email" autoComplete="email" required placeholder="you@company.com"/></div>
+          <div className="fld"><label>Phone</label><input type="tel" autoComplete="tel" placeholder="(412) 555-0142"/></div>
         </div>
-        <div className="fld"><label>Company</label><input placeholder="Company name"/></div>
+        <div className="fld"><label>Company</label><input autoComplete="organization" placeholder="Company name"/></div>
         <div className="fld"><label>How can we help?</label>
           <select required defaultValue={PART?"Replacement Parts":""}><option value="" disabled>Select a category…</option>
             <option>Gas Heating</option><option>Electric Heating</option><option>Replacement Parts</option>

@@ -20,6 +20,8 @@ website folder; `ui_kits/website/` remains the component reference.
 ## Shared code
 - `site.jsx` — shared components exported to `window`: `Header` (full **gradient-blue** header — American flag + all-white PennRadiant.com banner logo on the left, phone number over a "Built to Last in the USA · Since 1965" tagline on the right, and a deep-navy nav bar with dropdown submenus — "blue all the way down"), `Footer` (real addresses + contact), `BannerCarousel`, `IntroBand`, `PartsFinder`, `BrandWall`, `Button`, icon set. Edit nav/header/footer here and it updates every page. **The flag (`assets/logos/usa-flag.png`) is a placeholder cropped from the logo — swap with the client's clean flag file when provided.**
 - `styles.css` — site styles (loaded after `../colors_and_type.css`).
+- `mobile.css` — **all phone & tablet layout rules.** Loaded last on every page (after the page's own `<style>`), screen-only, and only below 1248px wide, so desktop and printing are unaffected. New pages need `<link rel="stylesheet" href="mobile.css?v=1">` right before `</head>`. (`quote-builder.html` keeps its phone rules in `quote-builder.css`.)
+- Phone banners: `assets/headers/phone/` holds 1290px-wide copies of the header art with the same file names. Add one whenever a banner is added to `BANNERS` in `site.jsx`.
 
 Each page is a standalone HTML file: links `../colors_and_type.css` + `styles.css`, loads
 React 18 + Babel + `site.jsx`, then an inline page script composes the shared components
