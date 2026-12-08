@@ -52,24 +52,39 @@ const NAV = [
 
 function Header({ active }) {
   const ext = (h)=> /^https?:/.test(h);
+  /* phone/tablet menu (see mobile.css) — desktop keeps the hover dropdowns */
+  const [open,setOpen] = useState(false);
+  const [sub,setSub] = useState(null);
+  const toggleSub = (label)=> setSub(s=> s===label ? null : label);
+  useEffect(()=>{
+    document.documentElement.classList.toggle("menu-open", open);
+    if(!open){ setSub(null); return; }
+    const key = (e)=>{ if(e.key==="Escape") setOpen(false); };
+    const mq = window.matchMedia("(min-width:901px)");
+    const wide = ()=>{ if(mq.matches) setOpen(false); };
+    document.addEventListener("keydown", key);
+    mq.addEventListener("change", wide);
+    return ()=>{ document.removeEventListener("keydown", key); mq.removeEventListener("change", wide); document.documentElement.classList.remove("menu-open"); };
+  },[open]);
   return (
-    <header className="hdr hdr-blue">
+    <header className={"hdr hdr-blue"+(open?" open":"")}>
       <div className="wrap hdr-main">
         <div className="left">
-          <button className="burger" aria-label="Menu"><I.menu width="26" height="26"/></button>
+          <button className="burger" aria-label={open?"Close menu":"Open menu"} aria-expanded={open} aria-controls="site-nav" onClick={()=>setOpen(o=>!o)}>{open ? <I.x width="26" height="26"/> : <I.menu width="26" height="26"/>}</button>
           <a href="index.html"><img className="hdr-logo" src={A+"/logos/pennradiant-red.png"} alt="PennRadiant.com"/></a>
           <img className="lf" src={A+"/logos/usa-flag.png"} alt="USA"/>
         </div>
-        <a className="contact" href="tel:18004382503">
+        <a className="contact" href="tel:18004382503" aria-label="Call 1.800.438.2503">
           <span className="phone"><I.phone/>1.800.438.2503</span>
         </a>
       </div>
-      <nav className="hdr-nav navy"><div className="wrap">
+      <nav className="hdr-nav navy" id="site-nav"><div className="wrap">
         {NAV.map((n,idx)=>(
-          <div className="navitem" key={idx}>
-            <a className={active===n.label?"active":""} href={n.href||"#"} {...(n.external?{target:"_blank",rel:"noreferrer"}:{})}>
+          <div className={"navitem"+(sub===n.label?" sub-open":"")} key={idx}>
+            <a className={active===n.label?"active":""} href={n.href||"#"} {...(n.external?{target:"_blank",rel:"noreferrer"}:{})} onClick={e=>{ if(!n.href){ e.preventDefault(); toggleSub(n.label); } }}>
               {n.label}{n.sub && <I.chevD className="caret"/>}
             </a>
+            {n.sub && <button className="navsub" aria-label={(sub===n.label?"Hide ":"Show ")+n.label+" menu"} aria-expanded={sub===n.label} onClick={()=>toggleSub(n.label)}><I.chevD width="22" height="22"/></button>}
             {n.sub && (
               <div className={"dropdown"+(n.sub.length>9?" two":"")}>
                 {n.sub.map(([label,href,mod],j)=>(
@@ -81,12 +96,17 @@ function Header({ active }) {
             )}
           </div>
         ))}
+        <div className="nav-cta">
+          <a className="btn btn-red" href="contact.html">Request a Quote</a>
+          <a className="btn btn-ghost" href="tel:18004382503"><I.phone width="18" height="18"/>1.800.438.2503</a>
+        </div>
         <span className="nav-tagline">Built to Last in the USA · <b>Since 1965</b></span>
       </div></nav>
+      <div className="nav-shade" onClick={()=>setOpen(false)}></div>
       <div className="searchbar"><div className="wrap inner">
         <I.search width="18" height="18" style={{color:"var(--prp-gray-500)"}}/>
-        <input id="site-search" placeholder="Search parts — part # or item name…" onKeyDown={e=>{if(e.key==="Enter")goSearch(e.target.value);}}/>
-        <a className="btn btn-red btn-sm" onClick={()=>goSearch(document.getElementById("site-search").value)} style={{cursor:"pointer"}}>Search</a>
+        <input id="site-search" aria-label="Search parts" enterKeyHint="search" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="Search parts — part # or item name…" onKeyDown={e=>{if(e.key==="Enter")goSearch(e.target.value);}}/>
+        <a className="btn btn-red btn-sm" onClick={()=>goSearch(document.getElementById("site-search").value)} style={{cursor:"pointer"}}><I.search className="btn-ic" width="20" height="20"/><span className="btn-tx">Search</span></a>
         <a className="btn btn-outline btn-sm" href="contact.html">Request a Quote</a>
       </div></div>
     </header>
@@ -109,17 +129,26 @@ function BannerCarousel() {
   useEffect(()=>{ if(paused)return; const t=setInterval(()=>setI(p=>(p+1)%BANNERS.length),5000); return ()=>clearInterval(t); },[paused]);
   const go=(n)=>setI((n+BANNERS.length)%BANNERS.length);
   const open=(h)=> /^https?:/.test(h)?window.open(h,"_blank"):(window.location.href=h);
+  /* phones: swipe left/right to change banners */
+  const touch=React.useRef(null);
+  const swipeStart=(e)=>{ const t=e.touches[0]; touch.current=[t.clientX,t.clientY]; };
+  const swipeEnd=(e)=>{ if(!touch.current)return; const t=e.changedTouches[0]; const dx=t.clientX-touch.current[0], dy=t.clientY-touch.current[1]; touch.current=null; if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5){ setPaused(true); go(i+(dx<0?1:-1)); } };
   return (
-    <section className="carousel" onMouseEnter={()=>setPaused(true)} onMouseLeave={()=>setPaused(false)}>
+    <section className="carousel" onMouseEnter={()=>setPaused(true)} onMouseLeave={()=>setPaused(false)} onTouchStart={swipeStart} onTouchEnd={swipeEnd}>
       <div className="carousel-track">
         {BANNERS.map((b,idx)=>(
           <button key={idx} className={"slide"+(idx===i?" active":"")} tabIndex={idx===i?0:-1} aria-hidden={idx!==i} aria-label={b.alt} onClick={()=>open(b.href)}>
-            <img src={b.img} alt={b.alt}/>
+            <picture><source media="(max-width:430px)" srcSet={b.img.replace("/headers/","/headers/phone/")}/><img src={b.img} alt={b.alt}/></picture>
           </button>
         ))}
         <button className="car-arrow left" aria-label="Previous" onClick={()=>go(i-1)}><I.chevR width="24" height="24" style={{transform:"rotate(180deg)"}}/></button>
         <button className="car-arrow right" aria-label="Next" onClick={()=>go(i+1)}><I.chevR width="24" height="24"/></button>
         <div className="car-dots">{BANNERS.map((_,idx)=>(<button key={idx} className={"dot"+(idx===i?" on":"")} aria-label={"Banner "+(idx+1)} onClick={()=>go(idx)}/>))}</div>
+      </div>
+      <div className="car-cap">
+        <button aria-label="Previous banner" onClick={()=>{setPaused(true);go(i-1);}}><I.chevR width="24" height="24" style={{transform:"rotate(180deg)"}}/></button>
+        <a href={BANNERS[i].href}>{BANNERS[i].alt.split(" — ").map((t,j)=>(j?<small key={j}>{t}</small>:<b key={j}>{t}</b>))}</a>
+        <button aria-label="Next banner" onClick={()=>{setPaused(true);go(i+1);}}><I.chevR width="24" height="24"/></button>
       </div>
     </section>
   );
@@ -145,7 +174,7 @@ function PartsFinder() {
         <div className="h">Quickly find parts from our entire catalog!</div>
         <div className="pf-input">
           <I.search width="20" height="20"/>
-          <input id="pf-search" placeholder="Part # or Item Name" onKeyDown={e=>{if(e.key==="Enter")goSearch(e.target.value);}}/>
+          <input id="pf-search" aria-label="Part number or item name" enterKeyHint="search" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="Part # or Item Name" onKeyDown={e=>{if(e.key==="Enter")goSearch(e.target.value);}}/>
           <a className="btn btn-red btn-sm" onClick={()=>goSearch(document.getElementById("pf-search").value)} style={{cursor:"pointer"}}>Find</a>
         </div>
       </div>
@@ -205,5 +234,38 @@ function Footer() {
     </footer>
   );
 }
+
+/* ---- phones & tablets: never leave a single word alone on a last line ----
+   Ties the last two words of headings, paragraphs and card text together.
+   Runs after each render; desktop text is left alone. */
+(function keepLastWordsTogether(){
+  const SEL = "h1,h2,h3,h4,p,li,td,dd,figcaption,.desc,.sub,.nm,.d,.t,.v,.h,.cf,.cap,.lbl,.eb,.eyebrow,.wall-title,.iw-note,.spec,.consent span,.m b,.tx b,.tx span,.mk-item span,.legend a,.doc-list a";
+  const tie = (el)=>{
+    if(el.closest(".hdr") || !/\S\s+\S+\s+\S/.test(el.textContent)) return;
+    const nodes=[]; const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT); while(w.nextNode()) nodes.push(w.currentNode);
+    nodes.forEach(n=>{                             // keep 26k–160k whole, and never start a line with "·"
+      const v=n.data.replace(/(\w)–(?=\w)/g,"$1\u2060–\u2060").replace(/ · /g,"\u00a0· ");
+      if(v!==n.data) n.data=v;
+    });
+    let tail="";                                   // text seen so far, reading backwards
+    for(let i=nodes.length-1;i>=0;i--){
+      const d=nodes[i].data;
+      for(let j=d.length-1;j>=0;j--){
+        if(d[j]==="\u00a0" && tail) return;        // already tied
+        if(/\s/.test(d[j])){
+          if(!tail) continue;
+          const before=(el.textContent.slice(0,el.textContent.lastIndexOf(tail)).trim().split(/\s/).pop()||"");
+          if(before.length+tail.length<=24) nodes[i].data=d.slice(0,j).replace(/\s+$/,"")+"\u00a0"+d.slice(j+1);
+          return;
+        }
+        tail=d[j]+tail;
+      }
+    }
+  };
+  let t=null;
+  const run = ()=>{ t=null; if(window.innerWidth<=900) document.querySelectorAll("#root :is("+SEL+")").forEach(tie); };
+  const root=document.getElementById("root");
+  if(root) new MutationObserver(()=>{ if(!t) t=setTimeout(run,60); }).observe(root,{childList:true,subtree:true});
+})();
 
 Object.assign(window, { PRP_I:I, PRPButton:Button, Header, Footer, BannerCarousel, IntroBand, PartsFinder, BrandWall, PRP_CAT:CAT, PRP_A:A });

@@ -40,10 +40,11 @@
 .legend .ln{break-inside:avoid;padding:3px 0;display:flex;gap:8px}
 .legend .b{flex:0 0 22px;height:22px;border-radius:50%;background:var(--prp-red);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
 </style>
+<link rel="stylesheet" href="mobile.css?v=1">
 </head>
 <body>
 <div id="root"></div>
-<script type="text/babel" src="site.jsx?v=26"></script>
+<script type="text/babel" src="site.jsx?v=27"></script>
 <script type="text/babel">
 const {useState} = React;
 const A = PRP_A, I = PRP_I;
@@ -56,7 +57,10 @@ function Hotspot({h}){
   const single = h.items.length===1;
   const it0=h.items[0], part0=lookup(it0.pn), img0=part0&&part0.gallery&&part0.gallery[0];
   const down = h.y<34;
-  const common={className:"hotspot",style:{left:h.x+"%",top:h.y+"%"},onMouseEnter:()=>setOpen(true),onMouseLeave:()=>setOpen(false),"aria-label":"Item "+h.label};
+  const common={className:"hotspot",style:{left:h.x+"%",top:h.y+"%"},onPointerEnter:e=>{if(e.pointerType==="mouse")setOpen(true);},onPointerLeave:e=>{if(e.pointerType==="mouse")setOpen(false);},onClick:e=>{if(!open){e.preventDefault();setOpen(true);if(window.innerWidth<=640)e.currentTarget.parentElement.scrollIntoView({behavior:"smooth",block:"start"});}},"aria-label":"Item "+h.label};
+  /* touch: tapping anywhere else closes the details */
+  const me=React.useRef(null); common.ref=me; if(open) common.className="hotspot on";
+  React.useEffect(()=>{ if(!open)return; const off=e=>{ if(me.current&&!me.current.contains(e.target)) setOpen(false); }; document.addEventListener("pointerdown",off); return ()=>document.removeEventListener("pointerdown",off); },[open]);
   const pop = open && (
     <div className={"hs-pop "+(down?"down":"up")} onClick={e=>e.stopPropagation()}>
       {single ? (

@@ -79,7 +79,7 @@ function ModelApp() {
         <div className={"icon"+(M.heroContain?" photo":"")}><img src={M.hero} alt={M.title}/></div>
         <div>
           <div className="sku">{M.sku}</div>
-          <h1>{M.title}</h1>
+          <h1>{M.title.replace(/ \(/g,"\u00a0(").replace(/ — /g,"\u00a0— ")}</h1>
           <p>{M.blurb}</p>
           {M.specs && <div className="spec-chips">{M.specs.map(([l,v],i)=>(<div className="chip" key={i}><b>{l}:</b> {v}</div>))}</div>}
           <div className="model-actions">

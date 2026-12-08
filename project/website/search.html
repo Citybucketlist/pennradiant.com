@@ -44,10 +44,11 @@
 .sr-empty p{font-size:14.5px;color:var(--fg-2,#4a5568);line-height:1.55;margin:0 0 14px}
 .sr-empty .row{display:flex;gap:12px;flex-wrap:wrap}
 </style>
+<link rel="stylesheet" href="mobile.css?v=1">
 </head>
 <body>
 <div id="root"></div>
-<script type="text/babel" src="site.jsx?v=26"></script>
+<script type="text/babel" src="site.jsx?v=27"></script>
 <script type="text/babel">
 const A = PRP_A, CAT = PRP_CAT, I = PRP_I;
 const Q = (new URLSearchParams(window.location.search).get("q")||"").trim();
@@ -126,7 +127,7 @@ function go(v){ const t=(v||"").trim(); window.location.href="search.html"+(t?"?
 function Card({r}){
   return (
     <a className="pcard" href={r.href}>
-      {r.src ? <div className="ph"><img src={r.src} alt={r.pn}/></div> : <div className="ph none">No image</div>}
+      {r.src ? <div className="ph"><img loading="lazy" src={r.src} alt={r.pn}/></div> : <div className="ph none">No image</div>}
       <div className="body">
         <div className="brand">{r.cat}</div>
         <div className="pn">{r.pn}</div>
@@ -148,7 +149,7 @@ function App(){
         <div className="sr-box">
           <div className="fld">
             <I.search width="18" height="18" style={{color:"var(--prp-gray-500)",flex:"none"}}/>
-            <input id="site-search-page" defaultValue={Q} placeholder="Part # or item name…" autoFocus
+            <input id="site-search-page" defaultValue={Q} placeholder="Part # or item name…" autoFocus={window.innerWidth>900} enterKeyHint="search" autoCapitalize="none" autoCorrect="off" spellCheck={false}
                    onKeyDown={e=>{if(e.key==="Enter")go(e.target.value);}}/>
           </div>
           <a className="btn btn-red" onClick={()=>go(document.getElementById("site-search-page").value)}>Search</a>
